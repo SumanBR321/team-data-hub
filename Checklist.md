@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **1 — Ideation** (Phase 0 partly done) |
-| **Next action** | Developer shares the project idea → choose providers, users, use case → draft stakeholder questions |
-| **Blockers** | Cloud account + budget alert not yet confirmed (Day-2 email window already passed) |
+| **Phase** | **1 — Ideation** (idea chosen: vulnerable-dependency fix queue, D-08; round 1 decided D-07…D-13) |
+| **Next action** | Answer round 3 (stack + sign-in, permissions in depth, bonus B-02/B-03) → then Phase 2 `architecture.md` (HLD + LLD). Round 2 decided D-14…D-18 |
+| **Blockers** | ⛔ **Cloud account: card declined on GCP and Azure.** Cut-off **19 Dec morning** (A-03). Email Q-01 to stakeholders. Build stays cloud-neutral meanwhile (D-07) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
 
@@ -63,9 +63,12 @@
 - [ ] **Budget alert set** (R-21) — *done when* alert is visible in the billing console + screenshot taken
 
 ## Phase 1 — Ideation (no code)
-- [ ] Project idea decided: target **users**, **use case**, **why multiple orgs/teams care**
-- [ ] **≥ 3 separate data providers** chosen (R-01) — free, reliable, with auth/rate limits checked
-- [ ] Usage assumptions for 3,000 users written (R-06)
+- [ ] Stakeholder email Q-01 (cloud account) **sent** — *done when* send date is in decision log
+- [x] Project idea decided: target **users**, **use case**, **why multiple orgs/teams care** (D-08)
+- [x] **≥ 3 separate data providers** chosen (R-01) — free, reliable, with auth/rate limits checked (D-09, `docs/data-feasibility.md`)
+- [x] Scope, Member role, finding granularity, assessor access decided (D-10…D-13)
+- [ ] Demo repos created with known vulnerable versions + expected results recorded
+- [x] Usage assumptions for 3,000 users written (R-06) (D-16)
 - [ ] Role permission matrix drafted: Admin / Manager / Member (R-08)
 - [ ] What "org / team / user" segmentation means for this data (R-07)
 - [ ] Stakeholder questions drafted (3–5) → **sent by developer** → logged with date in decision log
