@@ -13,6 +13,25 @@ jobs:
   test:
     name: Typecheck, lint and tests
     runs-on: ubuntu-latest
+    # A real PostgreSQL 17, because row-level security lives in the database and must be tested there.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    # Throwaway CI-only values; the database disappears when the job ends.
+    env:
+      POSTGRES_SUPERUSER_URL: postgres://postgres:ci-only-password@localhost:5432/postgres
+      DATABASE_URL_OWNER: postgres://hub_owner:ci-owner@localhost:5432/team_data_hub
+      DATABASE_URL: postgres://hub_app:ci-app@localhost:5432/team_data_hub
+      DATABASE_URL_JOB: postgres://hub_job:ci-job@localhost:5432/team_data_hub
+      BOOTSTRAP_ADMIN_EMAIL: admin@example.com
+      TEST_ADMIN_EMAIL: test-admin@example.com
+      TEST_MANAGER_EMAIL: test-manager@example.com
+      TEST_MEMBER_EMAIL: test-member@example.com
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -22,6 +41,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm run db:setup
+      - run: npm run db:migrate
+      - run: npm run db:seed
       - run: npm test
 
   secret-scan:
