@@ -411,6 +411,8 @@ Dockerfile, docker-compose.yml, .env.example, .github/workflows/ci.yml
 
 ## 2.9 Views (R-03)
 
+> Full page-by-page spec, states, theme and buttons per role: **`docs/ui-spec.md`** (the contract for step 3.11).
+
 | View | Who | Format suited to the data |
 |---|---|---|
 | **Fix queue** (team) | Member, Manager | Ranked table: rank, package@version, repo, reason badges (KEV / EPSS % / severity / **dev**), fix hint, assignee, status; filters: mine, needs reassignment, hide dev |
@@ -426,15 +428,18 @@ Dockerfile, docker-compose.yml, .env.example, .github/workflows/ci.yml
 
 | Method & path | Role | Notes |
 |---|---|---|
-| `GET /api/findings?filter=mine\|needs_reassignment` | all | RLS-scoped |
+| `GET /api/findings?filter=mine\|needs_reassignment&repo=&severity=&status=&hide_dev=` | all | RLS-scoped |
 | `GET /api/findings/:id` | all | 404 if not visible (RLS) |
 | `POST /api/findings/:id/assign {userId}` | Manager, Admin | assignee must be in repo's team |
-| `POST /api/findings/:id/fix-pushed` | assignee, Manager, Admin | triggers `scanRepo(trigger='fix_pushed')` |
+| `POST /api/findings/:id/fix-pushed` | assignee, Manager, Admin | triggers `scanRepo(trigger='fix_pushed')`; returns `closed` / `still_vulnerable` / `not_merged` / `failed` |
 | `GET/POST /api/repos`, `DELETE /api/repos/:id` | Manager, Admin | URL validation |
 | `POST /api/repos/:id/scan` | Manager, Admin | rate-limited |
 | `GET/POST /api/users`, `PATCH /api/users/:id` | Admin; Manager (invite member only) | |
 | `POST /api/orgs`, `POST /api/teams` | Admin | |
 | `GET /api/activity` | Manager, Admin | |
+| `GET /api/stats/team` | Manager, Admin | summary strip + team dashboard counts (added from `docs/ui-spec.md` §6) |
+| `GET /api/stats/org` | Admin | org summary aggregate (R-13) |
+| `GET /api/orgs`, `GET /api/teams` | Admin (Manager: own team) | pickers on the Users page |
 | `GET /api/health` | public | DB ping, for the cloud health check |
 
 All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
