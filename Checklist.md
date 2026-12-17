@@ -103,6 +103,8 @@
 - [x] Secrets strategy: `.env` ignored, `.env.example`, CI/cloud secret store, gitleaks (§1.6)
 - [x] Architecture diagrams drafted (mermaid in `architecture.md`)
 - [x] First-Admin mechanism decided (D-30); local dev DB (D-31); charts (D-32)
+- [x] UI spec drafted: pages, buttons per role, states, theme, API cross-check → `docs/ui-spec.md`
+- [ ] UI spec approved; open U-01 (UI toolkit) and U-02 (deactivate users) decided
 - [ ] **Architecture approved by developer** → record in decision log
 
 ## Phase 3 — Build (one step = small reviewed commits; each step ends green in CI)
@@ -116,7 +118,7 @@
 - [ ] **3.8 Orchestration** — `scanRepo`, `scan_runs` with per-stage timings, `activity_log` events, `scan:all`, `reprocess` scripts, failed scan closes nothing — *done when* a full local scan of the demo repos gives the expected findings
 - [ ] **3.9 Sign-in** — Auth.js Google, invite check, not-invited page, `withUser` RLS context — *done when* invited user signs in locally, uninvited sees the page
 - [ ] **3.10 Services + API** — permissions, repos (URL validation), scan trigger (rate limit), assign, fix-pushed, invites, move user (`needs_reassignment`), orgs/teams, activity — *done when* API role tests pass
-- [ ] **3.11 Views** — fix queue, finding detail, repos, team dashboard, org summary, users, activity — *done when* each role sees the right screens locally
+- [ ] **3.11 Views** — build exactly from `docs/ui-spec.md` (P1–P9, all states in §5, theme tokens in §2) — *done when* each role sees the right screens locally and every state is reachable
 - [ ] **3.12 Eval** — `scripts/eval.ts` → `docs/eval-results.md` (E1–E12, W1–W5) — *done when* the table has expected vs actual filled
 - [ ] **3.13 Deploy** *(needs cloud account)* — managed Postgres, container service, scheduled job, secrets, CI deploy job, logs visible in console, budget alert — *done when* live URL works for all 3 test accounts
 - [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
