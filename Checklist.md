@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **2 — Architecture** (`architecture.md` drafted, awaiting developer approval; decisions D-07…D-29) |
-| **Next action** | Developer: decide P-01 (first Admin), approve `architecture.md` → start Phase 3.1. In parallel: send Q-01 email, fix cloud account, create Google OAuth client |
+| **Phase** | **3 — Build** (3.1 done) |
+| **Next action** | 3.2 CI (GitHub Actions: typecheck, tests, gitleaks, npm audit, docker build). Developer in parallel: install PostgreSQL 17, send Q-01…Q-05, cloud account, test Gmail accounts |
 | **Blockers** | ⛔ **Cloud account: card declined on GCP and Azure.** Cut-off **19 Dec morning** (A-03). Email Q-01 to stakeholders. Build stays cloud-neutral meanwhile (D-07) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -104,11 +104,11 @@
 - [x] Architecture diagrams drafted (mermaid in `architecture.md`)
 - [x] First-Admin mechanism decided (D-30); local dev DB (D-31); charts (D-32)
 - [x] UI spec drafted: pages, buttons per role, states, theme, API cross-check → `docs/ui-spec.md`
-- [ ] UI spec approved; open U-01 (UI toolkit) and U-02 (deactivate users) decided
-- [ ] **Architecture approved by developer** → record in decision log
+- [x] UI spec approved; U-01 → D-40, U-02 → D-41
+- [x] **Architecture approved by developer** (D-42)
 
 ## Phase 3 — Build (one step = small reviewed commits; each step ends green in CI)
-- [ ] **3.1 Scaffold** — Next.js + TS, Vitest, pino logger, `/api/health`, Dockerfile, docker-compose (app + Postgres 16), `.env.example`, `.gitignore` for `.env` — *done when* `docker compose up` serves `/api/health` = ok
+- [x] **3.1 Scaffold** — Next.js 16.5 + TS, Tailwind 4, Vitest 5, pino 10, `/api/health`, Dockerfile (Node 26, standalone, built in CI only — D-31), `.dockerignore` — *done:* `npm run build`, `lint`, `test` pass; `/api/health` returns ok and logs one JSON line
 - [ ] **3.2 CI** — GitHub Actions on every push: install, typecheck, tests (Postgres service), gitleaks, `npm audit --audit-level=high` — *done when* a push shows all jobs green
 - [ ] **3.3 Database** — `001_schema.sql`, `002_roles.sql` (hub_owner/hub_app/hub_job), `003_rls.sql`, migrate script, seed (org, 2 teams, Admin from env, test users), `db/queries/examples.sql` — *done when* migrate + seed work on an empty DB and example JOIN/aggregate queries run
 - [ ] **3.4 RLS tests** — per-role integration tests (Member/Manager/Admin, cross-team = 0 rows) — *done when* tests pass in CI

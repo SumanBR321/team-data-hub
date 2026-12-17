@@ -247,7 +247,7 @@ teams (id serial PK, org_id int NOT NULL REFERENCES organisations ON DELETE CASC
 users (id serial PK, email citext NOT NULL UNIQUE, name text,
        role text NOT NULL CHECK (role IN ('admin','manager','member')),
        org_id int REFERENCES organisations, team_id int REFERENCES teams,
-       status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active')),
+       status text NOT NULL DEFAULT 'invited' CHECK (status IN ('invited','active','disabled')),
        invited_by int REFERENCES users, last_login_at timestamptz,
        CHECK (role = 'admin' OR (org_id IS NOT NULL AND team_id IS NOT NULL)))
 

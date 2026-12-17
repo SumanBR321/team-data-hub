@@ -41,6 +41,7 @@ These come straight from the assignment's "Ground rules". They override anything
 | W-09 | **Log as you go, not at the end.** Every notable AI success/failure goes to `docs/ai-working-log.md`; every decision/trade-off goes to `docs/decision-log.md`; `Checklist.md` "Current stage" is updated at the end of every work session. |
 | W-10 | **One-developer test for every choice:** prefer managed services, fewer moving parts, boring tech the developer can defend live. Reject patterns designed for large teams (microservices, k8s, etc.) unless justified in the decision log. |
 | W-11 | **Original work only.** No copying another candidate's/template project wholesale. |
+| W-13 | **See it before committing.** After every build step the agent runs the app (`npm run dev`) and gives the developer: (1) what was built, (2) each file's job and how the files connect, (3) **links to open** where the change is visible (pages and API URLs), (4) a suggested commit message. No commit until the developer has looked at it and said "commit". |
 | W-12 | **Scope over polish:** a simple system with clear decisions, good tests and an honest explanation beats a feature-rich one. Cut features before cutting tests, docs or deployment. |
 
 ---
