@@ -11,3 +11,8 @@ node_modules/
 .next/
 out/
 coverage/
+build/
+.vercel
+*.pem
+*.tsbuildinfo
+npm-debug.log*

@@ -27,6 +27,8 @@
 | 12 | 17 Dec | Keeping this log | AI **was not updating this log** after each correction; only the first entry existed | ❌ Process miss | I noticed and asked → entries 3–12 added |
 
 | 13 | 17 Dec | "Pin the stack versions" | **Proposed outdated versions from memory** (Node 22, Next.js 15, PostgreSQL 16) | ❌ Outdated | Before using them, checked the npm registry, nodejs.org and postgresql.org: current are Node 26 LTS, Next.js 16.5, PostgreSQL up to 19; Auth.js v5 is still beta |
+| 14 | 17 Dec | "Build step 3.1 (scaffold)" | When adding the Docker setting, **overwrote the generated `next.config.ts` and removed the Tailwind loader** — CSS silently stopped being processed | ❌ AI bug | A build warning ("Unknown at rule: @theme") → read the bundled Next.js 16 docs → restored the loader; rebuild clean |
+| 15 | 17 Dec | (same) | Hit an npm peer-dependency conflict (Vitest 5 vs `@types/node` 20); fixed by upgrading the types to Node 26 instead of forcing the install | ✅ Useful | `npm install` succeeded without `--force`; 0 vulnerabilities |
 
 ## Part C draft (fill from the log above)
 
