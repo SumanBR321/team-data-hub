@@ -1,18 +1,35 @@
 # AI Working Log (raw notes → condensed into the 1-page Part C reflection, S-10)
 
-> Add entries as they happen (W-09). The final Part C must be **≤ 1 page**.
+> Add entries **as they happen** (W-09), especially every time AI was wrong, incomplete or misleading and how it was caught.
+> The final Part C (`docs/part-c-reflection.md`) must be **≤ 1 page** and answer C-01…C-05.
 
-## Entries
+## Tools used
 
-| Date | Tool | What I asked (instruction) | What it did | Useful / Wrong? | How I verified / caught it |
-|------|------|----------------------------|-------------|-----------------|----------------------------|
-| 17 Dec 2026 | Claude Code (Opus) | Act as a senior PM, use a "grill-me" questioning method, don't assume; produce requirements + tracking checklist from the brief | Asked clarifying questions in rounds, then wrote `requirements.md`, `Checklist.md`, decision log | Useful | Reviewed each requirement against the brief's Part A / Part C / "What to submit"; it also spotted that `.gitignore` excluded all `.md` files |
+| Tool | Used for |
+|---|---|
+| Claude Code (Claude Opus, desktop app) | Requirements extraction, questioning ("grill-me" skill), live data checks, architecture, docs |
 
-| 17 Dec 2026 | Claude Code | Check the proposal's data sources with real API calls | Found that "KEV rarely matches npm" (stated in the proposal) is wrong: 7+ npm packages are KEV-listed (jquery, next, vite, mongo-express, systeminformation…) | **Candidate for C-02 (AI was wrong)** if the proposal text was AI-written | Live calls to OSV + KEV catalog, see `docs/data-feasibility.md` |
+## Log
 
-## Part C draft sections
-- **C-01 Three most useful things AI did (+ instructions):**
-- **C-02 ≥ 2 times AI was wrong/misleading (+ how caught):**
-- **C-03 One new technology and how I learned it:**
-- **C-04 Three stakeholder questions before v2:**
-- **C-05 What I'd do with one more week:**
+| # | Date | What I asked (instruction) | What AI did | Verdict | How I verified / caught it |
+|---|---|---|---|---|---|
+| 1 | 17 Dec | "Act as a senior PM, follow a defined methodology, don't assume — ask me. Create `requirements.md` and `Checklist.md` from the brief, track submission items." | Asked questions in rounds with a recommended answer each, then wrote requirements with IDs (W-, R-, S-, C-, B-) and a checklist with "done when" conditions | ✅ Useful | Compared every ID against the brief's Part A, Part C and "What to submit" |
+| 2 | 17 Dec | (same) | Noticed `.gitignore` ignored every `*.md` file, so the planning docs would never have been committed | ✅ Useful | Checked `.gitignore` myself |
+| 3 | 17 Dec | (same) | **Missed:** the brief's *Ground rules* (understand every line, commit as you go, no secrets, own work…) were not listed as explicit rules | ❌ Incomplete | I re-pasted the ground rules and told it to add them → became §0 G-01…G-07 |
+| 4 | 17 Dec | "Cross-check my proposal's data sources against the requirements" | Called OSV, CISA KEV, FIRST EPSS and GitHub live; proved all four work; found ~9% of flaws have no CVE (so no KEV/EPSS) | ✅ Useful | Results saved with dates in `docs/data-feasibility.md`; I can re-run the calls |
+| 5 | 17 Dec | (same) | **Found the proposal wrong:** it said "KEV rarely matches npm"; live data showed 7+ npm packages in KEV (jquery, next, vite, mongo-express, systeminformation…) | ✅ Caught an error (candidate for C-02 if the proposal text was AI-generated) | Live KEV catalog vs OSV aliases |
+| 6 | 17 Dec | Explain the demo-repo plan (round 1, Q6) | Explanation was too technical; I didn't understand that I had to **create** small repos with pinned old versions | ⚠️ Misleading by jargon | I said "I did not understand"; it re-explained step by step |
+| 7 | 17 Dec | Design permissions | AI did **not** propose database-level protection; **I** suggested row-level security. AI then evaluated it (one-developer cost, pooled-connection pitfalls) and it became D-23 | ✅ Useful after my input | My own suggestion; trade-offs reviewed in the decision log |
+| 8 | 17 Dec | Q12, same repo in two teams | AI answer was right, but I had to remind it of the brief's **"shared database"** requirement so the answer was tied to it | ⚠️ Incomplete | Re-read Part A; recorded as A-05 |
+| 9 | 17 Dec | Write the architecture | **Missed** in the first draft: monitoring/maintenance/troubleshooting section, explicit CI-on-every-push spec, and how cloud logs are read | ❌ Incomplete | I asked "is S-09 / CI / logging in the architecture?" → it added §1.5 CI + logs and Part 3 Operations |
+| 10 | 17 Dec | Cost estimate | **Gave cost ranges from memory** ("≈ $15–35 / month") with only a warning, no source | ❌ Misleading | I said "we need proof, can't assume" → it fetched official prices (Azure Retail Prices API, GCP/AWS pricing pages) into `docs/cost-estimate.md`; GCP came out ≈ $14, below its guessed range |
+| 11 | 17 Dec | Evaluation cases | I wrongly placed the eval cases under Part C; AI corrected me (they're in "What to submit", S-06) and added rules so the eval is honest, not staged | ✅ Useful | Re-read the brief |
+| 12 | 17 Dec | Keeping this log | AI **was not updating this log** after each correction; only the first entry existed | ❌ Process miss | I noticed and asked → entries 3–12 added |
+
+## Part C draft (fill from the log above)
+
+- **C-01 Three most useful things AI did (+ the instruction):** candidates #1 (requirements → IDs + checklist), #4 (live data feasibility check), #7/#10 (RLS evaluation; official-price cost estimate)
+- **C-02 ≥ 2 times AI was wrong/misleading (+ how caught):** candidates #10 (cost from memory), #9 (architecture missing S-09), #3 (missed ground rules), #5 (KEV/npm claim)
+- **C-03 One new technology and how I learned it:** _(likely PostgreSQL row-level security or Auth.js — decide during build)_
+- **C-04 Three stakeholder questions before v2:** "accepted risk" status (D-24); one team per user (D-14); devDependency weighting (W2)
+- **C-05 One more week:** _(to fill at the end)_

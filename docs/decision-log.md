@@ -8,7 +8,10 @@
 | ID | Date sent | Question | Why it matters | Status | Answer / fallback assumption |
 |----|-----------|----------|----------------|--------|------------------------------|
 | Q-01 | _date sent_ | Card declined on GCP and Azure — is there an alternative you'd accept, or a provider you recommend? | Deployment is mandatory (G-04); blocks S-01, S-03, R-22, R-25 | Drafted 17 Dec — developer to send | Meanwhile: cloud-neutral build (D-07) |
-| Q-02 | | _project-specific questions — to be drafted after round 2_ | | Not sent | |
+| Q-02 | | Is it acceptable that "organisation → team → user" segmentation uses **one team per user**, or do your users commonly belong to several teams? | Drives the schema (D-14) | Drafted — developer to send | Assumed one team per user |
+| Q-03 | | Should a Manager be able to mark a finding **"accepted risk / won't fix"**, and if so who approves it? | Conflicts with "close only on evidence" (D-24) | Drafted — developer to send | Assumed no manual closing in v1 |
+| Q-04 | | By "store raw data in a **shared database**", do you mean one database shared by all organisations (rows separated by tenant), or shared between pipeline stages? | Tenancy model (A-05) | Drafted — developer to send | Assumed one multi-tenant DB with RLS |
+| Q-05 | | How should assessors sign in: are dedicated Google test accounts with shared passwords acceptable, or would you prefer we add your own Google emails as invited users? | S-01 assessor access (D-10) | Drafted — developer to send | Assumed test accounts, invite on request |
 
 Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → assumed (see A-xx)`
 
@@ -54,9 +57,12 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | D-27 | 17 Dec 2026 | **Sessions:** Auth.js JWT cookie holds only the user id; role/team re-read from DB on every request | DB sessions via Auth.js adapter | Role changes apply immediately; no Auth.js tables | Fewer tables to migrate |
 | D-28 | 17 Dec 2026 | **Pipeline stages:** collect (network only) → store raw verbatim → process (pure functions, no network) → reconcile. Processing can be re-run over stored raw data. Identical raw bodies stored once (SHA-256); KEV fetched ≤ once/day; OSV details cached by id + `modified` | Fetch-and-transform in one step | Independently testable stages (R-05) with recorded fixtures; replay after a bug fix | Debug by re-running one stage on stored data |
 | D-29 | 17 Dec 2026 | **No AI inside the product** (R-16) | LLM-generated summaries/ranking | Ranking must be deterministic, explainable and testable | No model costs, keys or flaky tests |
+| D-30 | 17 Dec 2026 | **First Admin = P-01 (b):** seed script reads `BOOTSTRAP_ADMIN_EMAIL` from the environment. **No personal email anywhere in the repo** (code, seed, docs, tests, fixtures). Emails are shown **only to the Admin** in the UI; everyone else sees display names; logs use user ids, never emails | Email in seed file; ADMIN_EMAILS list | Privacy: the repo is public | One env var |
+| D-31 | 17 Dec 2026 | **Local dev = P-02 (a):** PostgreSQL installed natively (~1 GB free on the laptop); Dockerfile kept but built only in CI | Docker Desktop; hosted dev DB | Fits disk space, works offline, real DB for RLS tests | No Docker to maintain locally |
+| D-32 | 17 Dec 2026 | **Charts = P-03 (a):** server-rendered HTML/CSS bars, made interactive (hover shows numbers, click a bar to filter the fix queue), clean and consistent UI | Chart library | Nothing extra to learn or update | No chart dependency |
 | D-18 | 17 Dec 2026 | **Access by invitation (in principle):** a bootstrap Admin grants access; Admin creates orgs/teams and adds Managers/Members by email; unknown Google sign-ins see "not invited". Details in round 3. | Sandbox org per sign-in | Real org/team segmentation; assessors' test accounts are pre-invited | No self-service sign-up flow to maintain |
 
-## 3a. Pending decisions
+## 3a. Options considered (all resolved: P-01 → D-30, P-02 → D-31, P-03 → D-32)
 
 **P-01 — How the first Admin is created** (options for the developer):
 
@@ -67,6 +73,17 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | (c) `ADMIN_EMAILS` checked on every sign-in | Those emails are always Admin | No seeding | Admin can't be demoted in the UI; two sources of truth for roles |
 | (d) First person to sign in becomes Admin | — | Zero setup | Anyone who finds the public URL first takes over — unsafe |
 | (e) Manual SQL in the cloud console | — | — | Not automated or reproducible |
+
+**P-02 — Local development without Docker Desktop (developer has little disk space)**
+
+| Option | Disk on laptop | Notes |
+|---|---|---|
+| (a) **Dockerfile kept, but never built locally — CI builds it** + local PostgreSQL installed natively (~300–400 MB) | small | Recommended if ~1 GB free. Integration tests can run locally and in CI |
+| (b) Dockerfile kept, CI builds it + a free hosted Postgres **for development only** (e.g. a no-card dev tier) | ~0 | No local DB; needs internet; dev data lives outside the laptop |
+| (c) No Dockerfile; deploy from source (Cloud Run / App Service source deploy) | ~0 | Ties the deploy to one cloud's build system; less cloud-neutral (weakens D-07) |
+| (d) Docker Desktop locally | several GB | Not possible on this laptop |
+
+**P-03 — Charts in the dashboards:** (a) plain HTML/CSS bars rendered on the server, no library (recommended: nothing to learn or update), (b) a chart library such as Recharts.
 
 ## 4. How the design stays manageable for one developer
 

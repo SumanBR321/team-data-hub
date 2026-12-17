@@ -342,7 +342,7 @@ Missing context = no rows (fails closed).
 - Auth.js v5, Google provider, JWT session (no Auth.js DB tables needed).
 - `signIn` callback: `SELECT … FROM users WHERE email = $1` (Google email must be verified). No row → deny. First login: `status='active'`, `last_login_at=now()`, log `auth.first_login`.
 - Invite = insert a `users` row with `status='invited'` (D-18, D-22).
-- **First Admin: decision pending (R5-Q1).** Options are compared in the decision log; recommended: seed script reads `BOOTSTRAP_ADMIN_EMAIL` from the environment so no personal email is committed to the public repo.
+- **First Admin (D-30):** seed script reads `BOOTSTRAP_ADMIN_EMAIL` from the environment. No personal email is ever committed. Emails are visible only to the Admin in the UI; others see display names; logs use user ids.
 
 ## 2.6 Permission matrix (R-08) — enforced in `services/permissions.ts`
 
@@ -483,6 +483,19 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | W4 | Coverage | Repo with `yarn.lock` / no lockfile / private | "Unsupported" — **no findings ≠ safe** | ❌ fail for those users — out of scope (D-11) |
 | W5 | Stability | Re-run E1–E3 on live data weeks later | Counts drift as OSV adds advisories | ⚠️ weak — why expected values are pinned to a snapshot |
 
+### Each stage testable on its own (R-05) — how
+
+| Stage | Test without the other stages |
+|---|---|
+| Collection | Provider clients tested with recorded HTTP responses (no network); one live "smoke" test per provider, skipped in CI by default |
+| Storage | `saveRaw`/`latestRaw` against the CI Postgres: hash de-dup, latest-per-key |
+| Processing | Pure functions fed with fixture JSON → expected rows (lockfile, OSV normalise, enrich, rank, reconcile) |
+| Presentation | View-model functions (`toFixQueueRows`, `toTeamSummary`) unit-tested from fixture DB rows; route handlers tested per role (status code + JSON shape) |
+
+### Seed data for assessment (S-07)
+
+`npm run seed` creates, on an empty DB: organisation **Demo Corp** with teams **Payments** and **Platform**; the Admin (from `BOOTSTRAP_ADMIN_EMAIL`, pending P-01) and the three assessor test accounts (emails from env); the two demo repos assigned to the two teams; then runs one scan so assessors see real findings immediately.
+
 ## 2.12 Capacity for 3,000 users (R-06, D-16)
 
 - Daily job: ~1,500 repos × (1–2 GitHub calls + 1 OSV batch + few detail calls thanks to cache) → with a GitHub token (5,000 req/h) and 5 repos in parallel, well under an hour.
@@ -498,7 +511,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | Item | Blocking? |
 |---|---|
 | Cloud account (card declined) — cut-off 19 Dec morning | ⛔ Deployment, cost estimate, video cloud tour |
-| First-Admin mechanism (R5-Q1) | Before seed script |
+| ~~First-Admin mechanism~~ | decided D-30 |
 | Google OAuth client (Google Cloud console project, no billing) | Before sign-in step |
 | GitHub read-only token | Before daily job at scale (dev works with 60/h) |
 | 3 test Google accounts + recovery phone | Before submission |
@@ -567,15 +580,12 @@ FROM scan_runs WHERE status = 'succeeded' AND started_at > now() - interval '7 d
 
 ## 3.5 Monthly cloud cost estimate for 3,000 users
 
-> ⚠️ **Rough figures from memory of public list prices — must be verified with the provider's pricing calculator once the cloud is chosen (Checklist 3.13).** Assumptions: D-16 (300 daily active, ~30 concurrent, 1 daily job of ~1,500 repos), one region, smallest tiers.
+Full calculation with official sources: **`docs/cost-estimate.md`** (prices fetched 17 Dec 2026 from the Azure Retail Prices API and the GCP/AWS pricing pages).
 
-| Item | Size | Azure | GCP | AWS |
-|---|---|---|---|---|
-| Managed PostgreSQL | smallest burstable, ~1 vCPU, 1–2 GB RAM, 32 GB | B1ms ≈ $13–16 | db-f1-micro / g1-small ≈ $9–27 | db.t4g.micro ≈ $13–16 |
-| Container service (web) | 1 small instance, scale to zero/one | Container Apps ≈ $0–10 (free monthly grant) | Cloud Run ≈ $0–10 (free tier) | App Runner ≈ $5–15 |
-| Scheduled job | ~1 h/day | ≈ $0–2 | ≈ $0–2 | ≈ $0–2 |
-| Logs | < 5 GB/month | free allowance | free allowance | ≈ $0–3 |
-| Container registry, secrets, egress | small | ≈ $1–5 | ≈ $1–5 | ≈ $1–5 |
-| **Total** | | **≈ $15–35 / month** | **≈ $10–45 / month** | **≈ $20–40 / month** |
+| Cloud | Estimate | Confidence |
+|---|---|---|
+| GCP | ≈ $14 / month | all unit prices from official pages |
+| Azure | ≈ $26 / month (upper bound) | all unit prices from the official API; free grant not applied |
+| AWS | incomplete | RDS price unverified |
 
-The database is most of the cost; the app is mostly idle. Biggest lever: one small DB is enough because reads are indexed and raw data is de-duplicated (§2.12). Cost per user ≈ $0.01/month.
+Final proof for submission: pricing-calculator screenshot for the chosen cloud + its cost view after a few days live (Checklist 3.13).
