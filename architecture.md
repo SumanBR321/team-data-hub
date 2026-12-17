@@ -253,7 +253,7 @@ users (id serial PK, email citext NOT NULL UNIQUE, name text,
 
 repos (id serial PK, team_id int NOT NULL REFERENCES teams ON DELETE CASCADE,
        owner text NOT NULL, name text NOT NULL, default_branch text,
-       added_by int REFERENCES users, last_scan_id int, created_at timestamptz DEFAULT now(),
+       added_by int REFERENCES users, created_at timestamptz DEFAULT now(),  -- latest scan = newest scan_runs row
        UNIQUE (team_id, owner, name))
 
 -- RAW (shared, public data; never shown directly in the UI)
