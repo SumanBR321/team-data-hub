@@ -1,0 +1,56 @@
+# CI: runs on every push and pull request (R-23, R-24).
+# Any red job blocks the deploy job that is added once the cloud account exists (step 3.13).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Typecheck, lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # scan the full history, not only the last commit
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # provided by GitHub automatically; no license needed for personal repos
+
+  dependency-scan:
+    name: Dependency scan (npm audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      # Fails on HIGH/CRITICAL advisories in packages the app ships; dev-only tools are reported, not blocking.
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm audit --audit-level=high || true
+
+  docker-build:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    needs: [test, secret-scan, dependency-scan]
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t team-data-hub:${{ github.sha }} .
