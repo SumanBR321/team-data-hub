@@ -119,6 +119,8 @@ A finding groups all flaws of one `name@version` in one repo (D-13). It takes th
 3. `max_severity_rank` — then severity
 4. `flaw_count` — then more flaws
 
+Development-only libraries (`is_dev`) are ranked the same way but carry a **"dev"** badge, and the queue can hide them (D-37). Findings store `is_dev`.
+
 Reason text is built from the same values, e.g.
 `Actively exploited (CISA KEV since 2025-01-23) · 21% chance of exploitation (EPSS) · MODERATE · 2 flaws`.
 Fix hint: **"Upgrade to ≥ X"** where X = highest of the per-flaw minimum fixed versions; *"No fixed version published"* if any flaw has none.
@@ -132,8 +134,11 @@ Fix hint: **"Upgrade to ≥ X"** where X = highest of the per-flaw minimum fixed
 | Open finding's name@version **no longer in lockfile** | `closed`, `close_reason='upgraded_or_removed'`, `closed_by_scan_id`, `evidence_commit_sha` | `finding.closed` |
 | name@version still there but **no flaws left** (advisory withdrawn/changed) | `closed`, `close_reason='advisory_changed'` | `finding.closed` |
 | Same name@version reappears later | New finding (history kept) | `finding.opened` |
+| Old version gone but the **new version is still vulnerable** (e.g. upgraded 3.4.1 → 3.4.2, fix needs ≥ 3.5.0) | Old finding `closed` (`upgraded_or_removed`), new finding `open` for the new version, linked in its timeline; the Member sees **"Upgrade pushed, but the new version is still vulnerable — needs ≥ X"** | `finding.closed` + `finding.opened` |
 
 There is **no manual close** (D-24).
+
+**What counts as proof (D-38):** the scan reads the **latest commit on the repo's default branch** (a fix on another branch or an unmerged PR doesn't count), re-parses the lockfile at that commit, re-queries OSV for every package, and only then reconciles. The closing commit SHA is stored as evidence and shown on the finding.
 
 ## 1.4 Request flow (sign-in → data)
 
@@ -277,7 +282,7 @@ vulnerabilities (id text PK,                  -- OSV id, e.g. GHSA-jpcq-cgw6-v4j
        osv_modified timestamptz NOT NULL, updated_at timestamptz DEFAULT now())
 
 findings (id serial PK, repo_id int NOT NULL REFERENCES repos ON DELETE CASCADE,
-       package text NOT NULL, version text NOT NULL,
+       package text NOT NULL, version text NOT NULL, is_dev boolean NOT NULL DEFAULT false,
        status text NOT NULL CHECK (status IN ('open','closed')),
        in_kev boolean, max_epss numeric(6,5), max_severity_rank smallint, flaw_count int,
        rank_reason text NOT NULL, fix_hint text,
@@ -408,7 +413,7 @@ Dockerfile, docker-compose.yml, .env.example, .github/workflows/ci.yml
 
 | View | Who | Format suited to the data |
 |---|---|---|
-| **Fix queue** (team) | Member, Manager | Ranked table: rank, package@version, repo, reason badges (KEV / EPSS % / severity), fix hint, assignee, status; filters: mine, needs reassignment |
+| **Fix queue** (team) | Member, Manager | Ranked table: rank, package@version, repo, reason badges (KEV / EPSS % / severity / **dev**), fix hint, assignee, status; filters: mine, needs reassignment, hide dev |
 | **Finding detail** | All in team | Flaw list with IDs (links to OSV), fixed versions, timeline from `activity_log`, evidence commit for closed |
 | **Repos** | Manager, Admin | Table: repo, last scan time/status/duration, open findings; Add repo, Refresh |
 | **Team dashboard** | Manager | Counts by severity + exploited, open vs closed over time (small chart) |
@@ -477,6 +482,8 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | E10 | Access | Uninvited Google account | "Not invited" page, no DB row | ✅ |
 | E11 | Abuse | Two scans of one repo within 60 s | Second → 429 | ✅ |
 | E12 | Idempotency | Same scan run twice on the same commit | Identical findings, no duplicates, raw bodies stored once | ✅ |
+| E13 | Closing | Partial upgrade lodash 4.17.15 → 4.17.19 on the default branch (some flaws fixed, GHSA-35jh-r3h4-6jhm still open until 4.17.21) | Old finding closed; new finding open for 4.17.19 with "still vulnerable — needs ≥ X" (X from the snapshot) | ✅ |
+| E14 | Closing | Fix committed on a feature branch only (not merged) | Finding stays open; scan reads the default branch | ✅ |
 | W1 | Ranking quality | Flaw with no CVE alias (a next.js GHSA) | No KEV/EPSS → ranked by severity only; an exploited flaw can sink | ⚠️ weak — KEV/EPSS are keyed by CVE; fix: map GHSA→CVE from other sources |
 | W2 | Ranking quality | Vulnerable **devDependency** (vite) | Ranked like a runtime dependency | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
 | W3 | Precision | KEV-listed jquery flaw in an app that never calls the vulnerable function | Still ranked #1 | ⚠️ weak — we match versions, not code; false urgency |

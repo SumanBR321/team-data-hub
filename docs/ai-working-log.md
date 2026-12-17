@@ -26,6 +26,8 @@
 | 11 | 17 Dec | Evaluation cases | I wrongly placed the eval cases under Part C; AI corrected me (they're in "What to submit", S-06) and added rules so the eval is honest, not staged | ✅ Useful | Re-read the brief |
 | 12 | 17 Dec | Keeping this log | AI **was not updating this log** after each correction; only the first entry existed | ❌ Process miss | I noticed and asked → entries 3–12 added |
 
+| 13 | 17 Dec | "Pin the stack versions" | **Proposed outdated versions from memory** (Node 22, Next.js 15, PostgreSQL 16) | ❌ Outdated | Before using them, checked the npm registry, nodejs.org and postgresql.org: current are Node 26 LTS, Next.js 16.5, PostgreSQL up to 19; Auth.js v5 is still beta |
+
 ## Part C draft (fill from the log above)
 
 - **C-01 Three most useful things AI did (+ the instruction):** candidates #1 (requirements → IDs + checklist), #4 (live data feasibility check), #7/#10 (RLS evaluation; official-price cost estimate)

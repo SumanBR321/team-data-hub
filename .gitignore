@@ -1,1 +1,13 @@
+# Assignment brief (not ours to publish)
 *.pdf
+
+# Secrets — never commit (ground rule G-05)
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
