@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **1 — Ideation** (idea chosen: vulnerable-dependency fix queue, D-08; round 1 decided D-07…D-13) |
-| **Next action** | Answer round 3 (stack + sign-in, permissions in depth, bonus B-02/B-03) → then Phase 2 `architecture.md` (HLD + LLD). Round 2 decided D-14…D-18 |
+| **Phase** | **2 — Architecture** (`architecture.md` drafted, awaiting developer approval; decisions D-07…D-29) |
+| **Next action** | Developer: decide P-01 (first Admin), approve `architecture.md` → start Phase 3.1. In parallel: send Q-01 email, fix cloud account, create Google OAuth client |
 | **Blockers** | ⛔ **Cloud account: card declined on GCP and Azure.** Cut-off **19 Dec morning** (A-03). Email Q-01 to stakeholders. Build stays cloud-neutral meanwhile (D-07) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -57,9 +57,9 @@
 - [x] Assignment brief read; Part A / Part C / submission list extracted → `requirements.md`
 - [x] `requirements.md`, `Checklist.md`, `docs/decision-log.md`, `docs/ai-working-log.md` created
 - [x] `.gitignore` updated so `.md` docs are committed (PDF stays ignored)
-- [ ] Planning docs committed to `main` — *done when* commit is visible in `git log`
-- [ ] GitHub repo exists and is **public** (or made public before submission) — *done when* URL is recorded above
-- [ ] Cloud account ready (free/student tier) — *done when* developer can create resources
+- [x] Planning docs committed to `main` — *done when* commit is visible in `git log`
+- [x] GitHub repo exists and is **public** — https://github.com/SumanBR321/team-data-hub
+- [ ] Cloud account ready (free/student tier) — *done when* developer can create resources ⛔ card declined (A-03)
 - [ ] **Budget alert set** (R-21) — *done when* alert is visible in the billing console + screenshot taken
 
 ## Phase 1 — Ideation (no code)
@@ -67,29 +67,42 @@
 - [x] Project idea decided: target **users**, **use case**, **why multiple orgs/teams care** (D-08)
 - [x] **≥ 3 separate data providers** chosen (R-01) — free, reliable, with auth/rate limits checked (D-09, `docs/data-feasibility.md`)
 - [x] Scope, Member role, finding granularity, assessor access decided (D-10…D-13)
-- [ ] Demo repos created with known vulnerable versions + expected results recorded
 - [x] Usage assumptions for 3,000 users written (R-06) (D-16)
-- [ ] Role permission matrix drafted: Admin / Manager / Member (R-08)
-- [ ] What "org / team / user" segmentation means for this data (R-07)
-- [ ] Stakeholder questions drafted (3–5) → **sent by developer** → logged with date in decision log
-- [ ] Bonus items B-01…B-03: go / no-go decided and logged
+- [x] Role permission matrix drafted: Admin / Manager / Member (R-08) → `architecture.md` §2.6
+- [x] What "org / team / user" segmentation means for this data (R-07) → D-14, D-23, A-05
+- [x] Bonus items B-01…B-03: go / no-go decided and logged (D-21)
+- [ ] Project stakeholder questions drafted (3–5) → **sent by developer** → logged with date (Q-02…)
 
 ## Phase 2 — Architecture (no code until approved — W-01)
-- [ ] Cloud provider confirmed (leaning GCP)
-- [ ] Stack chosen (language, web framework, frontend approach) — developer can defend it live
-- [ ] Database chosen + schema drafted: orgs, teams, users, memberships/roles, raw data, processed data (R-02, R-11)
-- [ ] Pipeline design: collect → store raw → process → present; each independently testable (R-04, R-05)
-- [ ] Scheduler / automation mechanism chosen (R-04)
-- [ ] Sign-in provider chosen (Google / Microsoft) (R-09)
-- [ ] Managed service(s) beyond VM chosen (R-15)
-- [ ] CI/CD design: tests + secret/dependency scan on every push, auto-deploy (R-22–R-24)
-- [ ] Logging approach visible in cloud console (R-25)
-- [ ] Secrets strategy (W-07)
-- [ ] Architecture diagram drafted
-- [ ] **Architecture approved by developer** → record in decision log → **replace Phase 3 below with concrete build steps**
+- [ ] Cloud provider confirmed ⛔ blocked by account; design is cloud-neutral (D-07)
+- [x] Stack chosen: Next.js + TypeScript, one app (D-20)
+- [x] Database chosen + schema drafted: 11 tables, raw separate from processed (D-14, `architecture.md` §2.2)
+- [x] Pipeline design: collect → store raw → process → reconcile; each independently testable (D-28, §1.3)
+- [x] Scheduler / automation: daily job = same image, cloud scheduler (D-17)
+- [x] Sign-in: Google via Auth.js, Firebase backup (D-19)
+- [x] Managed services planned: managed PostgreSQL + container service + scheduled job (R-15)
+- [x] CI/CD design: tests + gitleaks + npm audit on every push, deploy job later (§1.5)
+- [x] Logging: JSON stdout + `activity_log` table (D-26)
+- [x] Secrets strategy: `.env` ignored, `.env.example`, CI/cloud secret store, gitleaks (§1.6)
+- [x] Architecture diagrams drafted (mermaid in `architecture.md`)
+- [ ] First-Admin mechanism decided (P-01)
+- [ ] **Architecture approved by developer** → record in decision log
 
-## Phase 3 — Build *(placeholder — to be expanded step by step after Phase 2 is approved)*
-- [ ] _Concrete steps to be added after architecture approval_
+## Phase 3 — Build (one step = small reviewed commits; each step ends green in CI)
+- [ ] **3.1 Scaffold** — Next.js + TS, Vitest, pino logger, `/api/health`, Dockerfile, docker-compose (app + Postgres 16), `.env.example`, `.gitignore` for `.env` — *done when* `docker compose up` serves `/api/health` = ok
+- [ ] **3.2 CI** — GitHub Actions on every push: install, typecheck, tests (Postgres service), gitleaks, `npm audit --audit-level=high` — *done when* a push shows all jobs green
+- [ ] **3.3 Database** — `001_schema.sql`, `002_roles.sql` (hub_owner/hub_app/hub_job), `003_rls.sql`, migrate script, seed (org, 2 teams, Admin from env, test users), `db/queries/examples.sql` — *done when* migrate + seed work on an empty DB and example JOIN/aggregate queries run
+- [ ] **3.4 RLS tests** — per-role integration tests (Member/Manager/Admin, cross-team = 0 rows) — *done when* tests pass in CI
+- [ ] **3.5 Demo repos** — 2 public repos with pinned lockfiles (jquery 3.4.1, lodash 4.17.15, minimist 1.2.5 / mongo-express 0.53.0, systeminformation 5.3.0) + one v1-lockfile repo for the failure case — *done when* URLs recorded and fixtures captured
+- [ ] **3.6 Collect + raw store** — github, osv, kev, epss clients → `raw_responses` (hash de-dup) — *done when* unit tests with recorded fixtures pass
+- [ ] **3.7 Process** — lockfile parser, OSV normaliser, enrich, rank + reason + fix hint, reconcile — *done when* unit tests (incl. v1 rejection, scoped names, closing rules) pass
+- [ ] **3.8 Orchestration** — `scanRepo`, `scan_runs` with per-stage timings, `activity_log` events, `scan:all`, `reprocess` scripts, failed scan closes nothing — *done when* a full local scan of the demo repos gives the expected findings
+- [ ] **3.9 Sign-in** — Auth.js Google, invite check, not-invited page, `withUser` RLS context — *done when* invited user signs in locally, uninvited sees the page
+- [ ] **3.10 Services + API** — permissions, repos (URL validation), scan trigger (rate limit), assign, fix-pushed, invites, move user (`needs_reassignment`), orgs/teams, activity — *done when* API role tests pass
+- [ ] **3.11 Views** — fix queue, finding detail, repos, team dashboard, org summary, users, activity — *done when* each role sees the right screens locally
+- [ ] **3.12 Eval** — `scripts/eval.ts` → `docs/eval-results.md` (E1–E12, W1–W5) — *done when* the table has expected vs actual filled
+- [ ] **3.13 Deploy** *(needs cloud account)* — managed Postgres, container service, scheduled job, secrets, CI deploy job, logs visible in console, budget alert — *done when* live URL works for all 3 test accounts
+- [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
 
 ## Phase 4 — Testing & evaluation
 - [ ] Unit/integration tests for collection, storage, processing, presentation (R-05)

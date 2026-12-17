@@ -47,7 +47,26 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | D-20 | 17 Dec 2026 | **One language, one app: Next.js + TypeScript** for pages, API, scanner and daily job | Next.js + Python FastAPI backend | Developer knows some Python, but two apps = two deploys, two test setups | Half the maintenance surface |
 | D-21 | 17 Dec 2026 | **Bonus: B-02 yes** (per-stage scan timings in `scan_runs`, p50/p95 query, cache improvement measured before/after); **B-03 yes** (rank reasons, evidence-only closing, "Upgrade to ≥ X"); **B-01 no** unless the cloud account arrives early | All three / none | B-02 and B-03 reuse core work; IaC can't be tested without an account | No untested infrastructure code to maintain |
 | D-22 | 17 Dec 2026 | **Permissions:** Admin only creates orgs/teams; Admin invites anyone, Manager invites Members into own team only, Member invites nobody; uninvited Google sign-ins see a "not invited" page (no row created); findings assignable only to people in the repo's team (Manager included), no self-assignment; a repo may be added by several teams, each with its own findings | Open self-service | Each rule = one role-separation test (S-05) | Small, explicit rule set |
+| D-23 | 17 Dec 2026 | **Two-layer access control:** PostgreSQL **row-level security** scopes *which rows* (team / all for Admin) for every command on team tables; the service layer decides *which actions* each role may take. Web uses a non-owner DB account (`hub_app`, RLS enforced); the pipeline uses `hub_job` (BYPASSRLS) only after the web layer checked permission. Context set per transaction (`set_config(..., true)`) | App-level checks only; RLS for every action | Defence in depth for a shared multi-tenant DB; ~½ day extra; harder to debug → covered by per-role tests | Policies are one pattern repeated; a forgotten WHERE can't leak data |
+| D-24 | 17 Dec 2026 | **No manual closing.** A finding closes only after a successful scan proves it (package gone/upgraded, or advisory changed). A failed scan never closes anything | `dismissed` status with reason | Keeps the core promise; "accepted risk" becomes a Part C stakeholder question (C-04) | No extra status/screens/tests |
+| D-25 | 17 Dec 2026 | **Move/role change:** the user's open findings are kept, unassigned and flagged `needs_reassignment`; the team's Manager sees an in-app banner and reassigns | Keep assignment; auto-assign; email Manager | Nothing stays owned by someone who can't see it; no email service | One flag + one banner |
+| D-26 | 17 Dec 2026 | **Activity log:** append-only `activity_log` table for business events (who did what, when, to which thing), visible to Managers (team) and Admin (all); plus structured JSON stdout logs for technical troubleshooting in the cloud console | Logs only; full event sourcing | Traceability for users and for the developer; app DB account can't UPDATE/DELETE it | One table, one helper function |
+| D-27 | 17 Dec 2026 | **Sessions:** Auth.js JWT cookie holds only the user id; role/team re-read from DB on every request | DB sessions via Auth.js adapter | Role changes apply immediately; no Auth.js tables | Fewer tables to migrate |
+| D-28 | 17 Dec 2026 | **Pipeline stages:** collect (network only) → store raw verbatim → process (pure functions, no network) → reconcile. Processing can be re-run over stored raw data. Identical raw bodies stored once (SHA-256); KEV fetched ≤ once/day; OSV details cached by id + `modified` | Fetch-and-transform in one step | Independently testable stages (R-05) with recorded fixtures; replay after a bug fix | Debug by re-running one stage on stored data |
+| D-29 | 17 Dec 2026 | **No AI inside the product** (R-16) | LLM-generated summaries/ranking | Ranking must be deterministic, explainable and testable | No model costs, keys or flaky tests |
 | D-18 | 17 Dec 2026 | **Access by invitation (in principle):** a bootstrap Admin grants access; Admin creates orgs/teams and adds Managers/Members by email; unknown Google sign-ins see "not invited". Details in round 3. | Sandbox org per sign-in | Real org/team segmentation; assessors' test accounts are pre-invited | No self-service sign-up flow to maintain |
+
+## 3a. Pending decisions
+
+**P-01 — How the first Admin is created** (options for the developer):
+
+| Option | How | Pros | Cons |
+|---|---|---|---|
+| (a) Email hard-coded in `seed.sql` | Seed inserts `admin@…` | Simplest | Puts a personal email in a **public** repo |
+| (b) **`BOOTSTRAP_ADMIN_EMAIL` env var read by the seed script** (recommended) | Seed inserts that email as Admin once (`ON CONFLICT DO NOTHING`) | Nothing personal in the repo; repeatable in every environment; normal Admin afterwards | One more env var |
+| (c) `ADMIN_EMAILS` checked on every sign-in | Those emails are always Admin | No seeding | Admin can't be demoted in the UI; two sources of truth for roles |
+| (d) First person to sign in becomes Admin | — | Zero setup | Anyone who finds the public URL first takes over — unsafe |
+| (e) Manual SQL in the cloud console | — | — | Not automated or reproducible |
 
 ## 4. How the design stays manageable for one developer
 
