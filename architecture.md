@@ -101,6 +101,7 @@ flowchart TD
 |---|---|---|
 | Lockfile `lockfileVersion` | Must be 2 or 3, else reject with *"Only npm lockfile v2/v3 supported"* (D-11) | — |
 | Lockfile `packages` keys | Skip the root `""` entry and `link: true` entries. Name = text after the **last** `node_modules/` (handles scopes, e.g. `node_modules/@babel/core`). Keep `version`, `dev` flag. De-duplicate identical name@version. | `dependencies(repo_id, name, version, is_dev)` |
+| Same name@version listed twice (once dev, once runtime) | Merge into one dependency; `is_dev` = true only if **every** copy is dev (D-48) | one `dependencies` row |
 | Lockfile size | Reject > 20 MB; reject invalid JSON | clear error, scan `failed` |
 | OSV `aliases` | First `CVE-…` alias, else `null` (≈9% have none → no KEV/EPSS) | `vulnerabilities.cve_id` |
 | OSV severity | `database_specific.severity` → `CRITICAL=4, HIGH=3, MODERATE=2, LOW=1`, missing → `0 (UNKNOWN)` | `severity`, `severity_rank` |
@@ -475,11 +476,11 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 
 | # | Area | Case | Expected | Verdict expected |
 |---|---|---|---|---|
-| E1 | Detection | jquery@3.4.1 | 1 finding, 2 flaws (GHSA-gxr4-xjj5-5px2, GHSA-jpcq-cgw6-v4j6), KEV = yes, "Upgrade to ≥ 3.5.0" | ✅ |
-| E2 | Detection | minimist@1.2.5 | 1 finding, 1 CRITICAL flaw (GHSA-xvch-5gv4-984h), not KEV | ✅ |
-| E3 | Ranking | demo repo A (jquery, lodash, minimist) | Order: jquery (KEV) first, then by EPSS — matches the order computed by hand from the snapshot | ✅ |
-| E4 | Closing | jquery → 3.5.0, then "Fix pushed" | jquery finding `closed`, `upgraded_or_removed`, evidence SHA = new commit; others stay open | ✅ |
-| E5 | Robustness | Lockfile v1 | Scan `failed`, message "Only npm lockfile v2/v3 supported", nothing closed | ✅ |
+| E1 | Detection | snyk-labs/nodejs-goof: jquery@2.2.4 | 1 finding, 4 flaws, KEV = yes (CVE-2020-11023), ranked #1 of 148 | ✅ |
+| E2 | Detection | snyk-labs/nodejs-goof: minimist@1.2.5 | 1 finding, 1 flaw (GHSA-xvch-5gv4-984h), not KEV | ✅ |
+| E3 | Ranking | snyk-labs/nodejs-goof (148 findings) | Top order: jquery@2.2.4 (KEV) → y18n (EPSS 69.6%) → st@0.2.4 (34.0%) → ejs (32.8%, CRITICAL) → mongoose@4.2.4 — as recorded in `docs/demo-repos.md` | ✅ |
+| E4 | Closing | goof lockfile, then the same lockfile with jquery → 3.5.0 (fixture pair; live via a fork if P-04 = b) | jquery finding `closed`, `upgraded_or_removed`, evidence SHA recorded; the other 147 stay open | ✅ |
+| E5 | Robustness | Contrast-Security-OSS/NodeTestBench (lockfile v1) | Scan `failed`, message "Only npm lockfile v2/v3 supported", nothing closed | ✅ |
 | E6 | Robustness | OSV returns 500 mid-scan | Scan `failed`, open findings unchanged, `scan.failed` logged | ✅ |
 | E7 | Input validation | `https://evil.com/x`, `github.com/a/b/../../c`, missing repo | Rejected (400 / 404), no network call to non-GitHub hosts | ✅ |
 | E8 | Data separation | Member of team A requests a team B finding id | 404 (RLS returns no row) | ✅ |
@@ -487,10 +488,10 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | E10 | Access | Uninvited Google account | "Not invited" page, no DB row | ✅ |
 | E11 | Abuse | Two scans of one repo within 60 s | Second → 429 | ✅ |
 | E12 | Idempotency | Same scan run twice on the same commit | Identical findings, no duplicates, raw bodies stored once | ✅ |
-| E13 | Closing | Partial upgrade lodash 4.17.15 → 4.17.19 on the default branch (some flaws fixed, GHSA-35jh-r3h4-6jhm still open until 4.17.21) | Old finding closed; new finding open for 4.17.19 with "still vulnerable — needs ≥ X" (X from the snapshot) | ✅ |
-| E14 | Closing | Fix committed on a feature branch only (not merged) | Finding stays open; scan reads the default branch | ✅ |
-| W1 | Ranking quality | Flaw with no CVE alias (a next.js GHSA) | No KEV/EPSS → ranked by severity only; an exploited flaw can sink | ⚠️ weak — KEV/EPSS are keyed by CVE; fix: map GHSA→CVE from other sources |
-| W2 | Ranking quality | Vulnerable **devDependency** (vite) | Ranked like a runtime dependency | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
+| E13 | Closing | Partial upgrade: goof lockfile with lodash 4.17.4 → 4.17.10 (fixture pair) | Old finding closed; new finding open for 4.17.10 (still 8 flaws) with "still vulnerable — needs ≥ X" | ✅ |
+| E14 | Closing | Fix exists only on a non-default branch (scanner reads the default branch, D-38) | Finding stays open | ✅ |
+| W1 | Ranking quality | nodejs-goof's 22 flaws without a CVE alias | No KEV/EPSS → ranked by severity only; an exploited flaw can sink | ⚠️ weak — KEV/EPSS are keyed by CVE; fix: map GHSA→CVE from other sources |
+| W2 | Ranking quality | OWASP/NodeGoat: 104 of 146 findings are dev-only | Ranked like runtime dependencies (only a badge marks them) | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
 | W3 | Precision | KEV-listed jquery flaw in an app that never calls the vulnerable function | Still ranked #1 | ⚠️ weak — we match versions, not code; false urgency |
 | W4 | Coverage | Repo with `yarn.lock` / no lockfile / private | "Unsupported" — **no findings ≠ safe** | ❌ fail for those users — out of scope (D-11) |
 | W5 | Stability | Re-run E1–E3 on live data weeks later | Counts drift as OSV adds advisories | ⚠️ weak — why expected values are pinned to a snapshot |
@@ -506,7 +507,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 
 ### Seed data for assessment (S-07)
 
-`npm run seed` creates, on an empty DB: organisation **Demo Corp** with teams **Payments** and **Platform**; the Admin (from `BOOTSTRAP_ADMIN_EMAIL`, pending P-01) and the three assessor test accounts (emails from env); the two demo repos assigned to the two teams; then runs one scan so assessors see real findings immediately.
+`npm run seed` creates, on an empty DB: organisation **Demo Corp** with teams **Payments** and **Platform**; the Admin (from `BOOTSTRAP_ADMIN_EMAIL`, pending P-01) and the three assessor test accounts (emails from env); the public test repos from `docs/demo-repos.md` (nodejs-goof → Payments; NodeGoat and NodeTestBench → Platform); then runs one scan so assessors see real findings immediately.
 
 ## 2.12 Capacity for 3,000 users (R-06, D-16)
 
@@ -527,7 +528,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | Google OAuth client (Google Cloud console project, no billing) | Before sign-in step |
 | GitHub read-only token | Before daily job at scale (dev works with 60/h) |
 | 3 test Google accounts + recovery phone | Before submission |
-| Demo repos (2) with pinned lockfiles | Before pipeline tests / demo |
+| ~~Demo repos~~ | decided D-47: public test repos pinned to commits (`docs/demo-repos.md`); live closing demo P-04 |
 
 ---
 
