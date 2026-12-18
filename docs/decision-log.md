@@ -75,7 +75,11 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | D-44 | 17 Dec 2026 | **One permission module `can(user, action, target)`**; routes call it, role tests target it | Checks inside each route | 15+ routes × 3 roles scattered = easy to miss one | Rules in one file, tested once |
 | D-45 | 17 Dec 2026 | **Team lookup only via `teamOf(user)`** (still one team per user) | Multi-team memberships now | Likely Part B change; isolating it costs minutes vs ~1 day for full multi-team now | Part B change touches one function + migration |
 | D-46 | 17 Dec 2026 | **Sign-in lookup `findUserForSignIn(email)` runs as system** (RLS context doesn't exist yet at sign-in) | Security-definer SQL function | Simple, explicit, logged | One function |
+| D-47 | 18 Dec 2026 | **Demo/test targets = existing public repos made for security testing** (snyk-labs/nodejs-goof, OWASP/NodeGoat, Contrast-Security-OSS/NodeTestBench, cr0hn/vulnerable-node), **pinned to commits**, lockfiles kept as test fixtures (`docs/demo-repos.md`) | Create our own small vulnerable repos | Recognisable to assessors, realistic size (~1,000 packages), no setup; we can't push fixes to them → closing is proven by fixture pairs (P-04 for a live demo) | No demo repos to maintain |
+| D-48 | 18 Dec 2026 | **Lockfile parser merges duplicate name@version entries; `is_dev` only if every copy is dev** | Keep both rows; first copy wins | Found in real data (y18n@3.2.1 appears as runtime and dev in goof and NodeGoat); our unique key is repo+name+version | One rule, one test |
 | D-18 | 17 Dec 2026 | **Access by invitation (in principle):** a bootstrap Admin grants access; Admin creates orgs/teams and adds Managers/Members by email; unknown Google sign-ins see "not invited". Details in round 3. | Sandbox org per sign-in | Real org/team segmentation; assessors' test accounts are pre-invited | No self-service sign-up flow to maintain |
+
+**P-04 — Live "fix closes the finding" demo (E4) with public repos we can't push to:** (a) automated fixture-pair test only; (b) also a one-click GitHub fork of nodejs-goof that the developer controls, upgraded live in the video. Recommended: (b) — open.
 
 ## 3a. Options considered (all resolved: P-01 → D-30, P-02 → D-31, P-03 → D-32)
 

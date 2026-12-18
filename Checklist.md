@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.4 done) |
-| **Next action** | 3.5 Demo repos (pinned vulnerable lockfiles) — ask developer before starting |
+| **Phase** | **3 — Build** (3.1–3.5 done) |
+| **Next action** | Developer: decide P-04, commit 3.5 → then ask before starting 3.6 (provider clients + raw storage) |
 | **Blockers** | ⛔ **Cloud account: card declined on GCP and Azure.** Cut-off **19 Dec morning** (A-03). Email Q-01 to stakeholders. Build stays cloud-neutral meanwhile (D-07) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -112,7 +112,7 @@
 - [x] **3.2 CI** — `.github/workflows/ci.yml`: typecheck + lint + tests, gitleaks (full history), `npm audit --omit=dev --audit-level=high`, docker build after the rest — *done:* run 50041637722 on commit af7e764, all 4 jobs green
 - [x] **3.3 Database** — `db/migrations/001_schema.sql` (11 tables + indexes), `002_grants.sql` (hub_app / hub_job rights), `003_rls.sql` (row-level security); `scripts/db-setup.mts`, `migrate.mts`, `seed.mts`; `db/queries/examples.sql`; `/api/health` checks the DB; CI runs a real Postgres 17 — *done:* setup+migrate+seed on an empty DB, 7 tests pass, RLS demo: Member sees only own team, no context = 0 rows
 - [x] **3.4 RLS tests** — `tests/integration/rls.test.ts`: 27 data-separation tests (repos, findings, finding links, users, activity log × Member/Manager/Admin/no-team; org scope; other team's id → nothing; cross-team insert refused; cross-team update = 0 rows; activity log append-only; raw data unreadable by web; bare connection = 0 rows) — *done:* 34/34 tests pass locally
-- [ ] **3.5 Demo repos** — 2 public repos with pinned lockfiles (jquery 3.4.1, lodash 4.17.15, minimist 1.2.5 / mongo-express 0.53.0, systeminformation 5.3.0) + one v1-lockfile repo for the failure case — *done when* URLs recorded and fixtures captured
+- [x] **3.5 Demo repos** — public test repos instead of our own (D-47): snyk-labs/nodejs-goof (Payments, 148 findings, jquery KEV #1), OWASP/NodeGoat (Platform, 146 findings, 104 dev), Contrast-Security-OSS/NodeTestBench (v1 failure case), cr0hn/vulnerable-node (fixture); pinned commits + expected results in `docs/demo-repos.md`; lockfile fixtures in `tests/fixtures/lockfiles/` — open: P-04 (live closing demo via fork?)
 - [ ] **3.6 Collect + raw store** — github, osv, kev, epss clients → `raw_responses` (hash de-dup) — *done when* unit tests with recorded fixtures pass
 - [ ] **3.7 Process** — lockfile parser, OSV normaliser, enrich, rank + reason + fix hint, reconcile — *done when* unit tests (incl. v1 rejection, scoped names, closing rules) pass
 - [ ] **3.8 Orchestration** — `scanRepo`, `scan_runs` with per-stage timings, `activity_log` events, `scan:all`, `reprocess` scripts, failed scan closes nothing — *done when* a full local scan of the demo repos gives the expected findings

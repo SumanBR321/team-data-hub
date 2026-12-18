@@ -88,7 +88,7 @@ Card: "You're not invited yet" · "Signed in as a•••@gmail.com. Ask your A
 
 | # | Package@version | Repo | Why it ranks here | Fix | Owner | Action |
 |---|---|---|---|---|---|---|
-| 1 | jquery@3.4.1 `dev?` | payments-api | `EXPLOITED` `EPSS 21%` `MODERATE` · 2 flaws | Upgrade to ≥ 3.5.0 | Asha | see below |
+| 1 | jquery@2.2.4 | nodejs-goof | `EXPLOITED` `EPSS 99%` `MODERATE` · 4 flaws | Upgrade to ≥ 3.5.0 | Asha | see below |
 
 Row actions by role:
 - Manager/Admin: **Assign ▾** (people in that repo's team) / **Reassign**.
