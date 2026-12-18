@@ -1,5 +1,8 @@
 # Monthly cloud cost estimate — 3,000 users (S-09)
 
+> **Status (18 Dec 2026):** no cloud account could be created, so the submission runs locally with Docker (exception E-01). This estimate is what the **intended cloud deployment** would cost for 3,000 users (S-09 still applies); local running costs nothing.
+
+
 > **Proof rule:** every unit price below comes from an official source fetched on **17 Dec 2026**, with the URL. Monthly figures are **our arithmetic** on those prices using the usage assumptions in §1. Final proof for submission: a screenshot of the chosen provider's pricing calculator with these inputs, plus the real bill/cost view after a few days live (Checklist 3.13).
 > Items marked **UNVERIFIED** had no figure on the official page we could read — they must be checked in the calculator before they are quoted.
 

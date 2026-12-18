@@ -12,7 +12,7 @@
 |-------|-------|
 | **Phase** | **3 — Build** (3.1–3.5 done) |
 | **Next action** | Developer: decide P-04, commit 3.5 → then ask before starting 3.6 (provider clients + raw storage) |
-| **Blockers** | ⛔ **Cloud account: card declined on GCP and Azure.** Cut-off **19 Dec morning** (A-03). Email Q-01 to stakeholders. Build stays cloud-neutral meanwhile (D-07) |
+| **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
 
@@ -20,9 +20,9 @@
 | Day | Goal |
 |-----|------|
 | 17 Dec | Phases 0–2: setup, idea, architecture approved; cloud account + budget alert; send stakeholder questions |
-| 18 Dec | Phase 3: skeleton deployed end-to-end via CI/CD (auth + DB + 1 provider), then remaining providers |
-| 19 Dec | Phase 3–4: roles/segmentation, views, tests, eval cases; bonus items only if ahead |
-| 20 Dec | Phase 5–6: docs, README diagram, Part C, video, final checks, **submit** |
+| 18 Dec | Phase 3: 3.5 demo repos ✅ → 3.6 collect + raw → 3.7 process → 3.8 orchestration → 3.9 sign-in (one step at a time, each committed) |
+| 19 Dec | 3.10 permissions + API → 3.11 screens → 3.12 eval → 3.13 local Docker delivery (compose + CI smoke + GHCR publish) |
+| 20 Dec | Docs (README with cloud-issue note, safety, operations), Part C, video (local containers tour), final checks, **submit** |
 
 ---
 
@@ -30,8 +30,8 @@
 
 | ✔ | ID | Deliverable | Done when | Evidence |
 |---|----|-------------|-----------|----------|
-| [ ] | S-01 | Live app link + assessor sign-in instructions | URL works from an incognito window; Admin, Manager, Member test accounts (or instructions) each verified to log in and see the correct view | |
-| [ ] | S-01 | App kept live 14 days | Calendar reminder set until **≥ 3 Jan 2027**; budget alert won't shut it down | |
+| [ ] | S-01 | Run instructions + assessor sign-in (E-01: local Docker) | A fresh machine with Docker runs `docker compose up` from README steps; Admin, Manager, Member test accounts each sign in and see the correct view; secrets only in the email | |
+| [ ] | S-01 | Works for 14 days (E-01) | Google sign-in client, test accounts and token stay valid until **≥ 3 Jan 2027**; published image stays public | |
 | [ ] | S-02 | Public GitHub repo | Repo is public; no secrets in history (scan passes) | |
 | [ ] | S-02 | README: run locally | A fresh clone + README steps run the app locally | |
 | [ ] | S-02 | README: architecture + **diagram** | Diagram image/mermaid in README matches deployed system | |
@@ -40,7 +40,7 @@
 | [ ] | S-02 | README: known limitations | Section exists, honest | |
 | [ ] | S-02 | README: usage assumptions for 3,000 users (R-06) | Stated with numbers | |
 | [ ] | S-02 | README: role permission matrix (R-08) | Admin / Manager / Member table | |
-| [ ] | S-03 | Demo video ≤ 5 min, on camera, clear audio | Shows 2 roles, 1 failure case, cloud resources tour, DB tour; length ≤ 5:00 | |
+| [ ] | S-03 | Demo video ≤ 5 min, on camera, clear audio | Shows 2 roles, 1 failure case, **tour of the running containers + database** (E-01, cloud issue said on camera); length ≤ 5:00 | |
 | [ ] | S-04 | Decision log | `docs/decision-log.md` covers questions, assumptions, trade-offs, one-dev manageability | `docs/decision-log.md` |
 | [ ] | S-05 | Automated tests incl. data & role separation | Tests run in CI and pass; at least one test proves a user can't see another org/team's data | |
 | [ ] | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 fail/weak + why | Table/file exists with all columns filled | |
@@ -48,7 +48,7 @@
 | [ ] | S-08 | Safety note | Covers secrets, input validation, untrusted data, access control | |
 | [ ] | S-09 | Ops note: monitor / maintain / troubleshoot, limitations, **monthly cost for 3,000 users** | Doc exists with a cost estimate and its assumptions | |
 | [ ] | S-10 | Part C AI log & reflection, **≤ 1 page** | C-01…C-05 all answered; fits one page | `docs/ai-working-log.md` (raw notes) |
-| [ ] | R-21 | Budget alert screenshot | Screenshot saved for the video/docs | |
+| [ ] | E-01 | **Cloud-account issue declared** | Stated in README (Deployment section), submission email and decision log (Q-01, D-49); budget alert (R-21) and managed service (R-15) marked not applicable with reason | |
 | [ ] | S-11 | **Submission email sent** | Email sent by 20 Dec EOD IST with all links | |
 
 ---
@@ -57,7 +57,7 @@
 
 | ID | Submission item | File / place | Status |
 |---|---|---|---|
-| S-01 | Live link + assessor sign-in instructions | `README.md` § "Try it" + submission email | not started (needs cloud) |
+| S-01 | Run instructions (local Docker, E-01) + assessor sign-in | `README.md` § "Run it" + secrets in submission email only | not started (step 3.13) |
 | S-02 | README (run locally, architecture, data model, deployment, limitations, diagram) | `README.md` (diagrams from `architecture.md`, `docs/schema-erd.svg`) | not started |
 | S-03 | Demo video ≤ 5 min | link in `README.md` + email; script in `docs/video-script.md` | not started |
 | S-04 | Decision log | `docs/decision-log.md` | ✅ in progress |
@@ -76,8 +76,8 @@
 - [x] `.gitignore` updated so `.md` docs are committed (PDF stays ignored)
 - [x] Planning docs committed to `main` — *done when* commit is visible in `git log`
 - [x] GitHub repo exists and is **public** — https://github.com/SumanBR321/team-data-hub
-- [ ] Cloud account ready (free/student tier) — *done when* developer can create resources ⛔ card declined (A-03)
-- [ ] **Budget alert set** (R-21) — *done when* alert is visible in the billing console + screenshot taken
+- [x] Cloud account — ⚠️ not possible (card declined); **replaced by local Docker delivery**, approved by stakeholders 18 Dec (E-01)
+- [x] Budget alert (R-21) — not applicable without a cloud account (E-01); declared in README + email
 
 ## Phase 1 — Ideation (no code)
 - [ ] Stakeholder email Q-01 (cloud account) **sent** — *done when* send date is in decision log
@@ -120,7 +120,8 @@
 - [ ] **3.10 Services + API** — permissions, repos (URL validation), scan trigger (rate limit), assign, fix-pushed, invites, move user (`needs_reassignment`), orgs/teams, activity — *done when* API role tests pass
 - [ ] **3.11 Views** — build exactly from `docs/ui-spec.md` (P1–P9, all states in §5, theme tokens in §2) — *done when* each role sees the right screens locally and every state is reachable
 - [ ] **3.12 Eval** — `scripts/eval.ts` → `docs/eval-results.md` (E1–E12, W1–W5) — *done when* the table has expected vs actual filled
-- [ ] **3.13 Deploy** *(needs cloud account)* — managed Postgres, container service, scheduled job, secrets, CI deploy job, logs visible in console, budget alert — *done when* live URL works for all 3 test accounts
+- [ ] **3.13 Local Docker delivery (E-01)** — `Dockerfile` targets `run` + `tools`; `docker-compose.yml` (db, setup, app, scheduler); `scripts/scheduler.mts`; CI jobs `compose-smoke` + `publish` to GHCR on `main`; README run steps + cloud-issue note; Google OAuth redirect for localhost — *done when* CI smoke test is green, image is on GHCR, and `docker compose up` on a clean machine shows the app with seeded data
+- [ ] **3.13-cloud (only if an account appears)** — managed Postgres, container service, scheduled job, secrets, deploy job, logs in console, budget alert
 - [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
 
 ## Phase 4 — Testing & evaluation
@@ -139,7 +140,7 @@
 
 ## Phase 6 — Demo & submission
 - [ ] Assessor test accounts verified on the live URL
-- [ ] Video script: 2 roles → failure case → cloud tour → DB tour (≤ 5 min)
+- [ ] Video script: 2 roles → failure case → running containers + DB tour → say why it's local (E-01) (≤ 5 min)
 - [ ] Video recorded, on camera, audio checked, uploaded, link shareable
 - [ ] Final secret scan of full git history
 - [ ] Submission email sent (S-11)

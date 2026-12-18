@@ -15,7 +15,7 @@
 | Constraint | Consequence |
 |---|---|
 | One developer (R-10, W-10) | One app, one database, one scheduled job. No queues, no microservices, no separate backend. |
-| No cloud account yet (D-07) | Everything runs in one Docker container + PostgreSQL. The same container deploys to Azure Container Apps, Google Cloud Run or AWS App Runner later. |
+| No cloud account (D-07, exception E-01) | Everything runs as Docker containers + PostgreSQL. **Submission is delivered as a local `docker compose` setup** (D-49); the same image would deploy unchanged to Azure Container Apps / Cloud Run / App Runner. |
 | Must explain and change code live (G-02) | Plain SQL (D-15), no ORM; small modules with one job each. |
 | 3.5 days | Cut order if late: B-02 cache improvement → "Upgrade to ≥ X" hint → org dashboard chart. Never cut: tests, segmentation, deployment, docs. |
 
@@ -151,7 +151,7 @@ There is **no manual close** (D-24).
    `true` = local to this transaction, so a pooled connection never leaks one user's context to the next.
 5. RLS decides **which rows** the user can touch (tenant scoping). The service layer decides **which actions** their role allows (§2.6). Two independent layers.
 
-## 1.5 Deployment view (cloud-neutral, D-07)
+## 1.5 Deployment view (cloud-neutral, D-07; delivered locally under E-01)
 
 | Piece | Local (now) | Cloud (once the account exists) |
 |---|---|---|
@@ -168,8 +168,44 @@ flowchart LR
   CI --> T[typecheck + unit + integration tests<br/>Postgres service container]
   CI --> SEC[gitleaks secret scan<br/>npm audit dependency scan]
   T & SEC --> IMG[docker build]
-  IMG --> DEP[deploy to cloud<br/>run migrations<br/>added when account exists]
+  IMG --> SMOKE[compose smoke test<br/>/api/health = ok]
+  SMOKE --> PUB[publish image to<br/>GitHub Container Registry]
+  PUB -.-> DEP[deploy to cloud<br/>only if an account exists]
 ```
+
+### Delivery mode used for submission: local Docker (exception E-01, D-49)
+
+No cloud account could be created (card declined on GCP and Azure). The stakeholders approved delivering a **Dockerized configuration that runs locally**, with the cloud issue stated in the submission (decision log §5, exception E-01). The cloud column above stays as the documented target.
+
+```mermaid
+flowchart LR
+  subgraph Compose["docker compose up (assessor's or developer's machine)"]
+    DB[(db<br/>postgres:17<br/>data volume)]
+    SETUP[setup — one-shot<br/>create accounts, migrate, seed,<br/>first scan, then exit]
+    APP[app<br/>Next.js on :3000<br/>/api/health healthcheck]
+    SCHED[scheduler<br/>daily scan 02:00 IST]
+  end
+  SETUP --> DB
+  APP --> DB
+  SCHED --> DB
+  APP & SCHED --> NET[GitHub · OSV · KEV · EPSS]
+  USER[Browser http://localhost:3000] --> APP
+  APP -. sign in .-> G[Google OAuth<br/>redirect to localhost]
+```
+
+| Service | Image | Starts when | Job |
+|---|---|---|---|
+| `db` | `postgres:17` | first | Database, data kept in a named volume |
+| `setup` | our image (tools target) | `db` healthy | `db:setup` → `db:migrate` → `db:seed` → first scan of the seeded repos; exits 0 |
+| `app` | our image (standalone server) | `setup` finished OK | The web app; healthcheck calls `/api/health` |
+| `scheduler` | our image (tools target) | `setup` finished OK | Sleeps until 02:00 IST, runs `scan:all`, repeats |
+
+- **Secrets:** `.env` beside the compose file (copied from `.env.example`). Assessors receive the real values **only in the submission email** (D-51).
+- **Google sign-in locally:** the OAuth client allows `http://localhost:3000/api/auth/callback/google`; the 3 test accounts are listed as test users.
+- **Logs (R-25 adapted):** `docker compose logs -f app scheduler` shows the same JSON lines a cloud console would.
+- **Automated deployment (R-22, D-50):** on every push to `main`, CI builds the image, runs this compose file and checks `/api/health`, then publishes `ghcr.io/sumanbr321/team-data-hub:<commit>` and `:latest`.
+- **Docker image targets:** `run` (standalone server, smallest) and `tools` (adds the scripts and `pg` for setup/migrate/seed/scan). Both built from the one `Dockerfile`.
+
 
 ### CI pipeline on every push (R-23, R-24) — `.github/workflows/ci.yml`
 
@@ -181,8 +217,10 @@ Trigger: `on: push` (every branch) and `pull_request`. Any red job blocks the de
 | `secret-scan` | **gitleaks** over the pushed commits (full history on `main`) | any secret pattern found |
 | `dependency-scan` | **`npm audit --omit=dev --audit-level=high`** | a HIGH/CRITICAL advisory in a runtime dependency (dev-only issues reported, not blocking — documented trade-off) |
 | `eval` | `npm run eval` → uploads `eval-results.md` as a build artifact | **never** (weak cases are expected to "fail"; it reports, it doesn't gate) |
-| `build` | `docker build` | image doesn't build |
-| `deploy` *(added once the cloud account exists)* | push image → run migrations → update container service + job | only runs on `main` after all jobs above are green |
+| `build` | `docker build` (both targets) | image doesn't build |
+| `compose-smoke` | `docker compose up -d --wait` → `curl /api/health` → `docker compose down -v` | the full local stack doesn't start or isn't healthy |
+| `publish` *(push to `main` only)* | push image to `ghcr.io/sumanbr321/team-data-hub` (`:<sha>`, `:latest`) using the built-in `GITHUB_TOKEN` | only after every job above is green (D-50) |
+| `deploy` *(only if a cloud account becomes available)* | push image → run migrations → update container service + job | only runs on `main` after all jobs above are green |
 
 Evidence for the video/README: the Actions tab showing green runs on every commit.
 
@@ -193,7 +231,8 @@ Evidence for the video/README: the Actions tab showing green runs on every commi
 - Every scan: `scan.started` / `scan.succeeded` (with `timings_ms`) / `scan.failed` (with `error`, `provider`, `http_status`).
 - Every denial: `permission.denied` / `auth.denied` / `scan.rate_limited` (level `warn`).
 - Never logged: tokens, cookies, full lockfile bodies.
-- Where to read them: Azure → Log Analytics (`ContainerAppConsoleLogs_CL`); GCP → Logs Explorer (`resource.type="cloud_run_revision"`); AWS → CloudWatch Logs group of the App Runner service. Example query saved in the ops runbook (Part 3).
+- **Local delivery (E-01):** `docker compose logs -f app scheduler`.
+- Where to read them in a cloud: Azure → Log Analytics (`ContainerAppConsoleLogs_CL`); GCP → Logs Explorer (`resource.type="cloud_run_revision"`); AWS → CloudWatch Logs group of the App Runner service. Example query saved in the ops runbook (Part 3).
 
 ## 1.6 Security layers (summary for the S-08 safety note)
 
@@ -523,7 +562,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 
 | Item | Blocking? |
 |---|---|
-| Cloud account (card declined) — cut-off 19 Dec morning | ⛔ Deployment, cost estimate, video cloud tour |
+| ~~Cloud account~~ (card declined) | resolved by Q-01 answer → local Docker delivery (E-01, D-49); P-05: Docker Desktop on the laptop |
 | ~~First-Admin mechanism~~ | decided D-30 |
 | Google OAuth client (Google Cloud console project, no billing) | Before sign-in step |
 | GitHub read-only token | Before daily job at scale (dev works with 60/h) |
