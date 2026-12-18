@@ -7,7 +7,7 @@
 
 | ID | Date sent | Question | Why it matters | Status | Answer / fallback assumption |
 |----|-----------|----------|----------------|--------|------------------------------|
-| Q-01 | _date sent_ | Card declined on GCP and Azure — is there an alternative you'd accept, or a provider you recommend? | Deployment is mandatory (G-04); blocks S-01, S-03, R-22, R-25 | Drafted 17 Dec — developer to send | Meanwhile: cloud-neutral build (D-07) |
+| Q-01 | 17 Dec 2026 | Card declined on GCP and Azure — is there an alternative you'd accept, or a provider you recommend? | Deployment is mandatory (G-04); blocks S-01, S-03, R-22, R-25 | **Answered 18 Dec 2026** | **Accepted fallback:** a Dockerized configuration that runs locally; the submission must state the cloud-account issue → exception E-01 (§5 below), D-49 |
 | Q-02 | | Is it acceptable that "organisation → team → user" segmentation uses **one team per user**, or do your users commonly belong to several teams? | Drives the schema (D-14) | Drafted — developer to send | Assumed one team per user |
 | Q-03 | | Should a Manager be able to mark a finding **"accepted risk / won't fix"**, and if so who approves it? | Conflicts with "close only on evidence" (D-24) | Drafted — developer to send | Assumed no manual closing in v1 |
 | Q-04 | | By "store raw data in a **shared database**", do you mean one database shared by all organisations (rows separated by tenant), or shared between pipeline stages? | Tenancy model (A-05) | Drafted — developer to send | Assumed one multi-tenant DB with RLS |
@@ -20,7 +20,7 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | ID | Date | Assumption | Reason | Risk if wrong |
 |----|------|------------|--------|---------------|
 | A-01 | 17 Dec 2026 | Submission deadline is 20 Dec 2026 EOD IST | Developer's stated deadline | Late submission |
-| A-03 | 17 Dec 2026 | Cloud account will be obtained by **19 Dec morning** (cut-off) | Card declined on GCP and Azure on 17 Dec; stakeholders being emailed (Q-01) | No live app → fails S-01/S-03. Mitigated by D-07 |
+| A-03 | 17 Dec 2026 | ~~Cloud account will be obtained by 19 Dec morning~~ — **superseded 18 Dec by Q-01 answer** (local Docker delivery allowed) | Card declined on GCP and Azure | Cloud still welcome if it works; not a blocker any more |
 | A-06 | 17 Dec 2026 | Cloud status: GCP and Azure free sign-ups reject the debit card; Azure for Students unavailable (college not registered); AWS not yet tried. AI-in-product (Q5) deferred | Developer report | Deployment still blocked (A-03 cut-off 19 Dec morning) |
 | A-04 | 17 Dec 2026 | Expected users are engineering teams owning public npm repos | Scope decision D-11 | Non-npm teams get no value — documented limitation |
 | A-05 | 17 Dec 2026 | "Shared database" (R-02) = **one PostgreSQL database used by all organisations, teams and pipeline stages**, with tenants separated by rows (org → team → repo), not one database per org. Public provider data (raw responses, flaw details) is stored once and shared; team-specific data (repos, findings, assignments) is per team | Wording of Part A | If they meant something else, the raw/processed split still holds — candidate stakeholder question |
@@ -77,9 +77,14 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | D-46 | 17 Dec 2026 | **Sign-in lookup `findUserForSignIn(email)` runs as system** (RLS context doesn't exist yet at sign-in) | Security-definer SQL function | Simple, explicit, logged | One function |
 | D-47 | 18 Dec 2026 | **Demo/test targets = existing public repos made for security testing** (snyk-labs/nodejs-goof, OWASP/NodeGoat, Contrast-Security-OSS/NodeTestBench, cr0hn/vulnerable-node), **pinned to commits**, lockfiles kept as test fixtures (`docs/demo-repos.md`) | Create our own small vulnerable repos | Recognisable to assessors, realistic size (~1,000 packages), no setup; we can't push fixes to them → closing is proven by fixture pairs (P-04 for a live demo) | No demo repos to maintain |
 | D-48 | 18 Dec 2026 | **Lockfile parser merges duplicate name@version entries; `is_dev` only if every copy is dev** | Keep both rows; first copy wins | Found in real data (y18n@3.2.1 appears as runtime and dev in goof and NodeGoat); our unique key is repo+name+version | One rule, one test |
+| D-49 | 18 Dec 2026 | **Local Docker delivery (exception E-01):** `docker-compose.yml` with `db` (PostgreSQL 17), `setup` (one-shot: accounts, migrations, seed), `app` (Next.js), `scheduler` (daily scan 02:00 IST); cloud issue declared in README, submission email and here | Keep waiting for a cloud account; non-allowed hosts | Stakeholders approved it; same image and config a cloud would run | One command to run everything |
+| D-50 | 18 Dec 2026 | **Automated deployment without a cloud (R-22):** CI on every push to `main` runs a compose smoke test (`/api/health` must answer ok) and publishes a versioned image to GitHub Container Registry (public, free, no card) | No deploy step | Keeps "every push is automatically built, tested and released" true | GitHub-hosted; nothing to run |
+| D-51 | 18 Dec 2026 | **Assessor secrets travel only in the submission email** (Google sign-in client id/secret, test-account passwords, `.env` values); never in the repo; kept valid ≥ 14 days, rotated afterwards | Commit a demo `.env`; dev-login bypass | G-05 forbids secrets in the repo; a login bypass would weaken R-09 | Rotate once after the review window |
 | D-18 | 17 Dec 2026 | **Access by invitation (in principle):** a bootstrap Admin grants access; Admin creates orgs/teams and adds Managers/Members by email; unknown Google sign-ins see "not invited". Details in round 3. | Sandbox org per sign-in | Real org/team segmentation; assessors' test accounts are pre-invited | No self-service sign-up flow to maintain |
 
 **P-04 — Live "fix closes the finding" demo (E4) with public repos we can't push to:** (a) automated fixture-pair test only; (b) also a one-click GitHub fork of nodejs-goof that the developer controls, upgraded live in the video. Recommended: (b) — open.
+
+**P-05 — Docker on the laptop:** needed to run/record the Docker setup for the video. (a) Install Docker Desktop (program on C:, ~2–3 GB; its data/WSL disk moved to D:, 28 GB free) — recommended; (b) no local Docker: CI proves the compose setup, video uses `npm run dev` + native PostgreSQL. Open.
 
 ## 3a. Options considered (all resolved: P-01 → D-30, P-02 → D-31, P-03 → D-32)
 
@@ -107,3 +112,23 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 ## 4. How the design stays manageable for one developer
 
 _To be filled after architecture is approved (managed services, number of moving parts, deploy and rollback, monitoring)._
+
+## 5. Exception E-01 — cloud deployment replaced by local Docker delivery (18 Dec 2026)
+
+**Answer to Q-01 (decision log):** if no cloud account can be created, the app may be delivered as a **Dockerized configuration that runs locally**, and the submission **must state that there was an issue creating the cloud account**.
+`requirements.md` is **unchanged** — it records what the brief asks for. This is the **only** deviation from it, approved by the authorised stakeholder contact. Nothing else is relaxed; this table says how each cloud-dependent requirement is handled.
+
+| Rule | Status under E-01 | How it is still met, or honestly declared |
+|---|---|---|
+| G-04 / R-20 Deploy to Azure, AWS or GCP | ⚠️ Replaced by E-01 | `docker compose up` runs the full system locally (app, PostgreSQL, setup, daily scan). Cloud issue declared in README + submission email + decision log. Design stays cloud-neutral (D-07) with the cloud path documented |
+| G-04 / R-21 Budget alert | ⚠️ Not applicable | No cloud account → no billing. Declared in README + submission email |
+| R-15 Managed cloud service beyond a VM | ❌ Cannot be met locally — declared | Architecture names the managed services it targets (managed PostgreSQL, container service, scheduler); locally each runs as a container. Stated honestly, not hidden |
+| R-22 Automated deployments | ✅ Still met | CI on every push to `main` builds the image, runs a **compose smoke test**, and **publishes a versioned image to GitHub Container Registry** (automated release, D-50) |
+| R-25 Logs readable in the cloud console | ⚠️ Adapted | Same JSON logs, read with `docker compose logs`; unchanged code would be collected by any cloud console |
+| R-26 / S-01 Deployed, accessible to assessors, 14 days | ⚠️ Adapted | Assessors run it with README steps; test accounts for Admin / Manager / Member; secrets (Google sign-in client, etc.) sent **only in the submission email**, never in the repo (G-05); kept valid ≥ 14 days |
+| S-03 Video: tour of cloud resources | ⚠️ Adapted | Tour of the running containers (`docker compose ps`, logs) and the database; the cloud issue is said on camera |
+| S-09 Monthly cloud cost for 3,000 users | ✅ Still met | Sourced estimate for the intended cloud deployment (`docs/cost-estimate.md`) |
+| B-01 Infrastructure as code | ⏳ Unchanged (skipped, D-21) | `docker-compose.yml` is the infrastructure definition for local delivery |
+| G-05 No secrets in the repo | ✅ Unchanged | `.env` ignored; assessor secrets only in the email |
+
+If a cloud account becomes available before submission, the original rules G-04/R-15/R-20/R-21/R-25/R-26 apply again (Checklist 3.13-cloud).
