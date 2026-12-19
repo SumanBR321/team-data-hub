@@ -84,7 +84,7 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 
 **P-04 — Live "fix closes the finding" demo (E4) with public repos we can't push to:** **decided 19 Dec: (b) fork, done at the final end-to-end test** (fork snyk-labs/nodejs-goof → add it in the app → push jquery 3.5.0 to the fork → "Fix pushed" → closed with commit proof; also try not-merged and still-vulnerable; then reset for the video). Until then closing is proven by the automated tests (E4, E13, E14).
 
-**P-05 — Docker on the laptop:** needed to run/record the Docker setup for the video. (a) Install Docker Desktop (program on C:, ~2–3 GB; its data/WSL disk moved to D:, 28 GB free) — recommended; (b) no local Docker: CI proves the compose setup, video uses `npm run dev` + native PostgreSQL. Open.
+**P-05 — Docker on the laptop:** **decided 19 Dec: (a) install Docker Desktop** (program on C:, disk image moved to D:) to run and record the local Docker delivery (E-01) for the video.
 
 ## 3a. Options considered (all resolved: P-01 → D-30, P-02 → D-31, P-03 → D-32)
 

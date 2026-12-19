@@ -1,0 +1,72 @@
+# Local Docker delivery of Team Data Hub (exception E-01, D-49): the whole system with one command.
+#   docker compose up --build        → http://localhost:3000
+# Secrets and emails come from .env (copied from .env.example) — never from this file (G-05).
+# Database passwords below are only for this private local network; override them in .env if you like.
+
+name: team-data-hub
+
+x-db-urls: &db-urls
+  POSTGRES_SUPERUSER_URL: postgres://postgres:${POSTGRES_PASSWORD:-local-super}@db:5432/postgres
+  DATABASE_URL_OWNER: postgres://hub_owner:${HUB_OWNER_PASSWORD:-local-owner}@db:5432/team_data_hub
+  DATABASE_URL: postgres://hub_app:${HUB_APP_PASSWORD:-local-app}@db:5432/team_data_hub
+  DATABASE_URL_JOB: postgres://hub_job:${HUB_JOB_PASSWORD:-local-job}@db:5432/team_data_hub
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-super}
+    volumes:
+      - db-data:/var/lib/postgresql/data # data survives restarts; `docker compose down -v` wipes it
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: create the accounts, run migrations, load seed data, first scan of the seeded repos — then exit.
+  setup:
+    build: { context: ., target: tools }
+    image: team-data-hub-tools:local
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *db-urls
+      SKIP_FIRST_SCAN: ${SKIP_FIRST_SCAN:-0}
+    command: >
+      sh -c "npm run db:setup && npm run db:migrate && npm run db:seed &&
+             if [ \"$$SKIP_FIRST_SCAN\" != 1 ]; then npm run scan:all; fi"
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  app:
+    build: { context: ., target: run }
+    image: team-data-hub:local
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *db-urls
+      AUTH_TRUST_HOST: "true" # Auth.js runs in production mode here and must accept http://localhost:3000
+    ports: ["3000:3000"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # The daily job: scans every repo at 02:00 IST (a cloud scheduler would do this in production).
+  scheduler:
+    image: team-data-hub-tools:local # same image the setup service builds
+    pull_policy: never
+    env_file: [{ path: .env, required: false }]
+    environment:
+      <<: *db-urls
+    command: ["npx", "tsx", "scripts/scheduler.ts"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+    restart: unless-stopped
+
+volumes:
+  db-data:

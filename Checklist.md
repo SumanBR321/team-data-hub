@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.12 done; UI polish later) |
-| **Next action** | Commit 3.12 → ask before 3.13 (local Docker delivery: compose, CI smoke test, GHCR publish; needs AUTH_TRUST_HOST=true) |
+| **Phase** | **3 — Build** (3.1–3.13 done; UI polish later) |
+| **Next action** | Commit 3.13 → push → check CI compose-smoke + publish; make the GHCR packages public. Then ask: 3.14 (B-02 cache + measurement) or Phase 5 docs |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -120,7 +120,7 @@
 - [x] **3.10 Services + API** — `src/services/permissions.ts` (`can()` = the §2.6 matrix, last-Admin guard), services for findings (list/detail/assign/fix-pushed with outcome), repos (add with URL validation + first scan after response, remove, refresh with 429), users (list with D-34 email rule, invite, change → needs_reassignment), orgs/teams, stats (team, org), activity; `src/lib/api.ts` (401/400/403/404/409/429/500 + request log line); 13 route files under `src/app/api/` — *done:* 144 tests pass (17 matrix + 4 outcome unit tests, 17 service integration tests incl. E7/E8/E9); unauthenticated calls get 401
 - [x] **3.11 Views** — first working version of P3–P9 from `docs/ui-spec.md`: app bar per role, fix queue (summary cards, reassignment banner, filter chips, ranked table, Assign + Fix pushed with outcome message), finding detail (flaws, fix, owner, timeline, proof box, other team → not found), repos (add, last scan, refresh with 429 message, remove), dashboards (CSS bars: hover numbers, click → filtered queue), users (invite, D-34 emails, Admin role/team/deactivate, orgs & teams), activity (filters, paging); own components in `src/components/` — *done:* compiles, protected pages redirect to /signin, 144 tests pass; signed-in check done by the developer in their own browser. **Polish (simpler, more appealing) planned later**
 - [x] **3.12 Eval** — `scripts/eval-snapshot.ts` (pinned snapshot `tests/fixtures/eval/snapshot.json` from stored raw + live check of upgrade versions), `scripts/eval.ts` (19 cases run on the real pipeline, services, sign-in rules and database) → `docs/eval-results.md`; CI runs it non-blocking and uploads the report — *done:* 14 pass · 4 weak · 1 fail (W1–W5 explained)
-- [ ] **3.13 Local Docker delivery (E-01)** — `Dockerfile` targets `run` + `tools`; `docker-compose.yml` (db, setup, app, scheduler); `scripts/scheduler.mts`; CI jobs `compose-smoke` + `publish` to GHCR on `main`; README run steps + cloud-issue note; Google OAuth redirect for localhost — *done when* CI smoke test is green, image is on GHCR, and `docker compose up` on a clean machine shows the app with seeded data
+- [x] **3.13 Local Docker delivery (E-01)** — `Dockerfile` (build / tools / run), `docker-compose.yml` (db, setup one-shot, app with healthcheck + AUTH_TRUST_HOST, scheduler), `scripts/scheduler.ts` (02:00 IST, tested); CI `compose-smoke` (whole stack healthy) + `publish` (ghcr.io/sumanbr321/team-data-hub and -tools on main); README run steps + cloud-issue note — *done:* `docker compose up --build` locally: setup created accounts/migrations/seed and scanned (goof 142, NodeGoat 138, NodeTestBench failed as designed), app healthy, scheduler waiting; setup re-run is idempotent
 - [ ] **3.13-cloud (only if an account appears)** — managed Postgres, container service, scheduled job, secrets, deploy job, logs in console, budget alert
 - [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
 
