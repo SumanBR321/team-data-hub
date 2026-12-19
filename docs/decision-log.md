@@ -111,7 +111,24 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 
 ## 4. How the design stays manageable for one developer
 
-_To be filled after architecture is approved (managed services, number of moving parts, deploy and rollback, monitoring)._
+AI tools tend to suggest patterns built for large teams (microservices, queues, Kubernetes, separate frontend/backend). Each was weighed against one question: *can one person build, run and fix this at 2 a.m.?* (W-10)
+
+| Choice | The large-team alternative we didn't take | Why it keeps the system manageable |
+|---|---|---|
+| **One app** (Next.js: pages + API + scanner) in one language, TypeScript (D-20) | Separate frontend and backend, or a Python backend | One codebase, one build, one test setup, one deploy |
+| **Three moving parts:** app, PostgreSQL, one scheduled job (D-17) | Job queue + workers + cache | Nothing extra to monitor or restart; a scan of one repo simply runs while the user waits (now ~3.5 s, B-02) |
+| **Plain SQL** migrations and queries (D-15) | An ORM | Every query is readable and debuggable in `psql`; migrations double as setup scripts |
+| **Security in the database** — row-level security + least-privilege accounts (D-23, D-43) | Checks scattered through every route | A forgotten `WHERE` can't leak data; one policy file, 27 tests |
+| **One permission function** `can()` (D-44) | Role checks inside each route | All rules in one file; one test table |
+| **Raw first, processing pure** (D-28) | Fetch-and-transform in one step | Bugs are fixed by re-running processing on stored data (`reprocess`) — no re-fetching, no lost evidence |
+| **Public providers, no keys** except an optional read-only GitHub token (D-09) | Paid security APIs | No contracts, quotas or key rotation beyond one token |
+| **No AI inside the product** (D-29) | LLM summaries / ranking | Deterministic, testable, no model costs or keys |
+| **Invitation instead of self-service sign-up** (D-18) | Sign-up flow, email verification, password reset | Google handles identity; no emails to send |
+| **CI does everything on every push:** tests, secret + dependency scans, evaluation, full-stack smoke test, image publishing (D-50) | Manual release steps | A green push is a release; nothing to remember |
+| **Docker Compose delivery** (D-49, E-01) | Kubernetes / IaC for a single machine | One file describes the whole system; same images a cloud container service would run |
+| **Structured JSON logs + activity log** (D-26) | Separate logging/monitoring stack | Troubleshoot with `docker compose logs` and SQL; the cloud console reads the same lines |
+
+**What it costs to run:** about an hour a week (dependency updates, a glance at scan health) — see `docs/operations.md`. **Deploy and roll back:** push to `main`; roll back by redeploying the previous image tag (`ghcr.io/sumanbr321/team-data-hub:<previous sha>`). **Known technical debt, accepted on purpose:** manual raw-data pruning, one team per user, no push-triggered scans, UI polish — each listed in the README limitations.
 
 ## 5. Exception E-01 — cloud deployment replaced by local Docker delivery (18 Dec 2026)
 

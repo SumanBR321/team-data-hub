@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 + 4 done** (build, bonus B-02/B-03, testing); next Phase 5 documents |
-| **Next action** | Commit 3.14 + Phase 4 → fix CI publish (repo Settings → Actions → Workflow permissions: Read and write) → Phase 5 docs (README, safety note, operations note, decision-log §4, Part C) |
+| **Phase** | **5 — Documents** (drafted; Part C needs developer confirmation) |
+| **Next action** | Developer reviews docs + confirms Part C C-03/C-05 → commit → Phase 6: fork end-to-end test, video, submission email |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -33,20 +33,20 @@
 | [ ] | S-01 | Run instructions + assessor sign-in (E-01: local Docker) | A fresh machine with Docker runs `docker compose up` from README steps; Admin, Manager, Member test accounts each sign in and see the correct view; secrets only in the email | |
 | [ ] | S-01 | Works for 14 days (E-01) | Google sign-in client, test accounts and token stay valid until **≥ 3 Jan 2027**; published image stays public | |
 | [ ] | S-02 | Public GitHub repo | Repo is public; no secrets in history (scan passes) | |
-| [ ] | S-02 | README: run locally | A fresh clone + README steps run the app locally | |
-| [ ] | S-02 | README: architecture + **diagram** | Diagram image/mermaid in README matches deployed system | |
-| [ ] | S-02 | README: data model | ERD/table list + why this DB + what is indexed (R-14) | |
-| [ ] | S-02 | README: deployment approach | CI/CD flow described | |
-| [ ] | S-02 | README: known limitations | Section exists, honest | |
-| [ ] | S-02 | README: usage assumptions for 3,000 users (R-06) | Stated with numbers | |
-| [ ] | S-02 | README: role permission matrix (R-08) | Admin / Manager / Member table | |
+| [x] | S-02 | README: run locally | A fresh clone + README steps run the app locally | |
+| [x] | S-02 | README: architecture + **diagram** | Diagram image/mermaid in README matches deployed system | |
+| [x] | S-02 | README: data model | ERD/table list + why this DB + what is indexed (R-14) | |
+| [x] | S-02 | README: deployment approach | CI/CD flow described | |
+| [x] | S-02 | README: known limitations | Section exists, honest | |
+| [x] | S-02 | README: usage assumptions for 3,000 users (R-06) | Stated with numbers | |
+| [x] | S-02 | README: role permission matrix (R-08) | Admin / Manager / Member table | |
 | [ ] | S-03 | Demo video ≤ 5 min, on camera, clear audio | Shows 2 roles, 1 failure case, **tour of the running containers + database** (E-01, cloud issue said on camera); length ≤ 5:00 | |
-| [ ] | S-04 | Decision log | `docs/decision-log.md` covers questions, assumptions, trade-offs, one-dev manageability | `docs/decision-log.md` |
+| [x] | S-04 | Decision log | `docs/decision-log.md` covers questions, assumptions, trade-offs, one-dev manageability | `docs/decision-log.md` |
 | [x] | S-05 | Automated tests incl. data & role separation | Tests run in CI and pass; at least one test proves a user can't see another org/team's data | 159 tests; `tests/integration/rls.test.ts`, `services.test.ts`, `tests/unit/permissions.test.ts` |
 | [x] | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 fail/weak + why | Table/file exists with all columns filled | `docs/eval-results.md` (19 cases: 14 pass, 4 weak, 1 fail) |
 | [ ] | S-07 | DB migration scripts + seed data | Running them on an empty DB produces a working, assessable app | |
-| [ ] | S-08 | Safety note | Covers secrets, input validation, untrusted data, access control | |
-| [ ] | S-09 | Ops note: monitor / maintain / troubleshoot, limitations, **monthly cost for 3,000 users** | Doc exists with a cost estimate and its assumptions | |
+| [x] | S-08 | Safety note | Covers secrets, input validation, untrusted data, access control | |
+| [x] | S-09 | Ops note: monitor / maintain / troubleshoot, limitations, **monthly cost for 3,000 users** | Doc exists with a cost estimate and its assumptions | |
 | [ ] | S-10 | Part C AI log & reflection, **≤ 1 page** | C-01…C-05 all answered; fits one page | `docs/ai-working-log.md` (raw notes) |
 | [ ] | E-01 | **Cloud-account issue declared** | Stated in README (Deployment section), submission email and decision log (Q-01, D-49); budget alert (R-21) and managed service (R-15) marked not applicable with reason | |
 | [ ] | S-11 | **Submission email sent** | Email sent by 20 Dec EOD IST with all links | |
@@ -58,17 +58,17 @@
 | ID | Submission item | File / place | Status |
 |---|---|---|---|
 | S-01 | Run instructions (local Docker, E-01) + assessor sign-in | `README.md` § "Run it" + secrets in submission email only | not started (step 3.13) |
-| S-02 | README (run locally, architecture, data model, deployment, limitations, diagram) | `README.md` (diagrams from `architecture.md`, `docs/schema-erd.svg`) | not started |
+| S-02 | README (run locally, architecture, data model, deployment, limitations, diagram) | `README.md` (diagrams from `architecture.md`, `docs/schema-erd.svg`) | ✅ done — README (run, architecture + diagram, data model + ERD, why PostgreSQL, indexes, roles, 3,000-user assumptions, deployment, limitations) |
 | S-03 | Demo video ≤ 5 min | link in `README.md` + email; script in `docs/video-script.md` | not started |
-| S-04 | Decision log | `docs/decision-log.md` | ✅ in progress |
+| S-04 | Decision log | `docs/decision-log.md` | ✅ done — incl. §4 one-developer table and §5 exception E-01 |
 | S-05 | Automated tests (incl. data & role separation) | `tests/` (unit, integration), run in CI | not started |
 | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 weak + why | `docs/eval-results.md` (generated by `npm run eval`); cases defined in `architecture.md` §2.11 | defined, not run |
 | S-07 | DB migration scripts + seed data | `db/migrations/*.sql`, `db/seed/` | not started |
-| S-08 | Safety note | `docs/safety-note.md` (from `architecture.md` §1.6) | not started |
-| S-09 | Monitor / maintain / troubleshoot, limitations, monthly cost | `docs/operations.md` (from `architecture.md` Part 3) + `docs/cost-estimate.md` | ✅ drafted (cost needs calculator screenshot) |
-| S-10 | Part C AI log & reflection (≤ 1 page) | `docs/part-c-reflection.md` (from `docs/ai-working-log.md`) | log in progress |
+| S-08 | Safety note | `docs/safety-note.md` (from `architecture.md` §1.6) | ✅ done — `docs/safety-note.md` |
+| S-09 | Monitor / maintain / troubleshoot, limitations, monthly cost | `docs/operations.md` (from `architecture.md` Part 3) + `docs/cost-estimate.md` | ✅ done — `docs/operations.md` + `docs/cost-estimate.md` |
+| S-10 | Part C AI log & reflection (≤ 1 page) | `docs/part-c-reflection.md` (from `docs/ai-working-log.md`) | ✅ drafted — `docs/part-c-reflection.md` (C-03, C-05 to confirm by developer) |
 | S-11 | Submission email | sent by developer; date in decision log | not started |
-| Bonus | B-02 measurement + B-03 write-up | `docs/bonus.md` | not started |
+| Bonus | B-02 measurement + B-03 write-up | `docs/bonus.md` | ✅ done — `docs/bonus.md` |
 
 ## Phase 0 — Setup & governance
 - [x] Assignment brief read; Part A / Part C / submission list extracted → `requirements.md`
@@ -131,12 +131,12 @@
 - [x] Tests + scan green in CI on every push — tests, gitleaks, npm audit, compose smoke test green; ⚠️ `publish` job failed on f596b2d (likely repo workflow permissions → set Read and write)
 
 ## Phase 5 — Documentation
-- [ ] README complete (all S-02 rows above)
-- [ ] Safety note (S-08)
-- [ ] Ops note + cost estimate (S-09)
-- [ ] Decision log finalised (S-04)
-- [ ] Part C one-pager written from `docs/ai-working-log.md` (S-10)
-- [ ] Bonus write-ups (only for items marked "go")
+- [x] README complete (all S-02 rows above)
+- [x] Safety note (S-08) — `docs/safety-note.md`
+- [x] Ops note + cost estimate (S-09) — `docs/operations.md`
+- [x] Decision log finalised (S-04) — §4 one-developer, §5 E-01
+- [ ] Part C one-pager written from `docs/ai-working-log.md` (S-10) — drafted; developer confirms C-03 and C-05
+- [x] Bonus write-ups — `docs/bonus.md`
 
 ## Phase 6 — Demo & submission
 - [ ] **Final end-to-end test with a fork (P-04)** — fork snyk-labs/nodejs-goof, add it, push jquery 3.5.0 → "Fix pushed" closes with commit proof; push to a non-default branch → stays open; partial lodash upgrade → still vulnerable; reset to 2.2.4 for the video
