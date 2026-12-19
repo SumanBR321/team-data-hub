@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.5 done) |
-| **Next action** | Developer: decide P-04, commit 3.5 → then ask before starting 3.6 (provider clients + raw storage) |
+| **Phase** | **3 — Build** (3.1–3.6 done) |
+| **Next action** | Commit 3.6 → ask before 3.7 (processing: parse lockfile, normalise OSV, enrich, rank, reconcile) |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -113,7 +113,7 @@
 - [x] **3.3 Database** — `db/migrations/001_schema.sql` (11 tables + indexes), `002_grants.sql` (hub_app / hub_job rights), `003_rls.sql` (row-level security); `scripts/db-setup.mts`, `migrate.mts`, `seed.mts`; `db/queries/examples.sql`; `/api/health` checks the DB; CI runs a real Postgres 17 — *done:* setup+migrate+seed on an empty DB, 7 tests pass, RLS demo: Member sees only own team, no context = 0 rows
 - [x] **3.4 RLS tests** — `tests/integration/rls.test.ts`: 27 data-separation tests (repos, findings, finding links, users, activity log × Member/Manager/Admin/no-team; org scope; other team's id → nothing; cross-team insert refused; cross-team update = 0 rows; activity log append-only; raw data unreadable by web; bare connection = 0 rows) — *done:* 34/34 tests pass locally
 - [x] **3.5 Demo repos** — public test repos instead of our own (D-47): snyk-labs/nodejs-goof (Payments, 148 findings, jquery KEV #1), OWASP/NodeGoat (Platform, 146 findings, 104 dev), Contrast-Security-OSS/NodeTestBench (v1 failure case), cr0hn/vulnerable-node (fixture); pinned commits + expected results in `docs/demo-repos.md`; lockfile fixtures in `tests/fixtures/lockfiles/` — open: P-04 (live closing demo via fork?)
-- [ ] **3.6 Collect + raw store** — github, osv, kev, epss clients → `raw_responses` (hash de-dup) — *done when* unit tests with recorded fixtures pass
+- [x] **3.6 Collect + raw store** — `src/pipeline/collect/` (http, github, osv, kev, epss — network only, inputs validated, token only as a header, size limits, batching) + `src/pipeline/store/raw.ts` (saveRaw: identical body stored once; latestRaw; isFresh); recorded fixtures in `tests/fixtures/providers/`; `npm run collect:demo` stores real responses — *done:* 65 tests pass (25 client tests with fake fetch, 5 raw-store tests on the real DB)
 - [ ] **3.7 Process** — lockfile parser, OSV normaliser, enrich, rank + reason + fix hint, reconcile — *done when* unit tests (incl. v1 rejection, scoped names, closing rules) pass
 - [ ] **3.8 Orchestration** — `scanRepo`, `scan_runs` with per-stage timings, `activity_log` events, `scan:all`, `reprocess` scripts, failed scan closes nothing — *done when* a full local scan of the demo repos gives the expected findings
 - [ ] **3.9 Sign-in** — Auth.js Google, invite check, not-invited page, `withUser` RLS context — *done when* invited user signs in locally, uninvited sees the page
