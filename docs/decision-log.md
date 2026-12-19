@@ -82,7 +82,7 @@ Status values: `Not sent` · `Sent — awaiting` · `Answered` · `No reply → 
 | D-51 | 18 Dec 2026 | **Assessor secrets travel only in the submission email** (Google sign-in client id/secret, test-account passwords, `.env` values); never in the repo; kept valid ≥ 14 days, rotated afterwards | Commit a demo `.env`; dev-login bypass | G-05 forbids secrets in the repo; a login bypass would weaken R-09 | Rotate once after the review window |
 | D-18 | 17 Dec 2026 | **Access by invitation (in principle):** a bootstrap Admin grants access; Admin creates orgs/teams and adds Managers/Members by email; unknown Google sign-ins see "not invited". Details in round 3. | Sandbox org per sign-in | Real org/team segmentation; assessors' test accounts are pre-invited | No self-service sign-up flow to maintain |
 
-**P-04 — Live "fix closes the finding" demo (E4) with public repos we can't push to:** (a) automated fixture-pair test only; (b) also a one-click GitHub fork of nodejs-goof that the developer controls, upgraded live in the video. Recommended: (b) — open.
+**P-04 — Live "fix closes the finding" demo (E4) with public repos we can't push to:** **decided 19 Dec: (b) fork, done at the final end-to-end test** (fork snyk-labs/nodejs-goof → add it in the app → push jquery 3.5.0 to the fork → "Fix pushed" → closed with commit proof; also try not-merged and still-vulnerable; then reset for the video). Until then closing is proven by the automated tests (E4, E13, E14).
 
 **P-05 — Docker on the laptop:** needed to run/record the Docker setup for the video. (a) Install Docker Desktop (program on C:, ~2–3 GB; its data/WSL disk moved to D:, 28 GB free) — recommended; (b) no local Docker: CI proves the compose setup, video uses `npm run dev` + native PostgreSQL. Open.
 

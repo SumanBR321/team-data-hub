@@ -15,7 +15,9 @@
     "collect:demo": "tsx --env-file=.env scripts/collect-demo.ts",
     "process:demo": "tsx --env-file=.env scripts/process-demo.ts",
     "scan:all": "tsx --env-file-if-exists=.env scripts/scan-all.ts",
-    "reprocess": "tsx --env-file-if-exists=.env scripts/reprocess.ts"
+    "reprocess": "tsx --env-file-if-exists=.env scripts/reprocess.ts",
+    "eval:snapshot": "tsx --env-file-if-exists=.env scripts/eval-snapshot.ts",
+    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts"
   },
   "dependencies": {
     "next": "16.5.3",

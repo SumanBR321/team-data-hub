@@ -45,6 +45,14 @@ jobs:
       - run: npm run db:migrate
       - run: npm run db:seed
       - run: npm test
+      # Evaluation report (S-06): weak cases are expected, so it never blocks the build — it publishes the report.
+      - run: npm run eval
+        continue-on-error: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: eval-results
+          path: docs/eval-results.md
 
   secret-scan:
     name: Secret scan (gitleaks)

@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.11 done; UI polish later) |
-| **Next action** | Commit 3.11 → ask before 3.12 (evaluation report E1–E14, W1–W5). Note for 3.13: Docker needs AUTH_TRUST_HOST=true |
+| **Phase** | **3 — Build** (3.1–3.12 done; UI polish later) |
+| **Next action** | Commit 3.12 → ask before 3.13 (local Docker delivery: compose, CI smoke test, GHCR publish; needs AUTH_TRUST_HOST=true) |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -43,7 +43,7 @@
 | [ ] | S-03 | Demo video ≤ 5 min, on camera, clear audio | Shows 2 roles, 1 failure case, **tour of the running containers + database** (E-01, cloud issue said on camera); length ≤ 5:00 | |
 | [ ] | S-04 | Decision log | `docs/decision-log.md` covers questions, assumptions, trade-offs, one-dev manageability | `docs/decision-log.md` |
 | [ ] | S-05 | Automated tests incl. data & role separation | Tests run in CI and pass; at least one test proves a user can't see another org/team's data | |
-| [ ] | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 fail/weak + why | Table/file exists with all columns filled | |
+| [x] | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 fail/weak + why | Table/file exists with all columns filled | `docs/eval-results.md` (19 cases: 14 pass, 4 weak, 1 fail) |
 | [ ] | S-07 | DB migration scripts + seed data | Running them on an empty DB produces a working, assessable app | |
 | [ ] | S-08 | Safety note | Covers secrets, input validation, untrusted data, access control | |
 | [ ] | S-09 | Ops note: monitor / maintain / troubleshoot, limitations, **monthly cost for 3,000 users** | Doc exists with a cost estimate and its assumptions | |
@@ -119,7 +119,7 @@
 - [x] **3.9 Sign-in** — Auth.js v5 + Google (`src/lib/auth.ts`), sign-in rules in `src/lib/signin.ts` (verified email + invited + not disabled; first login logged; user re-read every request), pages `/signin`, `/not-invited`, temporary home showing the RLS view; theme tokens in globals.css — *done:* 107 tests pass; live: 4 invited accounts (2 admins, manager, member) signed in, an uninvited Gmail got the not-invited page with only an `auth.denied` log line
 - [x] **3.10 Services + API** — `src/services/permissions.ts` (`can()` = the §2.6 matrix, last-Admin guard), services for findings (list/detail/assign/fix-pushed with outcome), repos (add with URL validation + first scan after response, remove, refresh with 429), users (list with D-34 email rule, invite, change → needs_reassignment), orgs/teams, stats (team, org), activity; `src/lib/api.ts` (401/400/403/404/409/429/500 + request log line); 13 route files under `src/app/api/` — *done:* 144 tests pass (17 matrix + 4 outcome unit tests, 17 service integration tests incl. E7/E8/E9); unauthenticated calls get 401
 - [x] **3.11 Views** — first working version of P3–P9 from `docs/ui-spec.md`: app bar per role, fix queue (summary cards, reassignment banner, filter chips, ranked table, Assign + Fix pushed with outcome message), finding detail (flaws, fix, owner, timeline, proof box, other team → not found), repos (add, last scan, refresh with 429 message, remove), dashboards (CSS bars: hover numbers, click → filtered queue), users (invite, D-34 emails, Admin role/team/deactivate, orgs & teams), activity (filters, paging); own components in `src/components/` — *done:* compiles, protected pages redirect to /signin, 144 tests pass; signed-in check done by the developer in their own browser. **Polish (simpler, more appealing) planned later**
-- [ ] **3.12 Eval** — `scripts/eval.ts` → `docs/eval-results.md` (E1–E12, W1–W5) — *done when* the table has expected vs actual filled
+- [x] **3.12 Eval** — `scripts/eval-snapshot.ts` (pinned snapshot `tests/fixtures/eval/snapshot.json` from stored raw + live check of upgrade versions), `scripts/eval.ts` (19 cases run on the real pipeline, services, sign-in rules and database) → `docs/eval-results.md`; CI runs it non-blocking and uploads the report — *done:* 14 pass · 4 weak · 1 fail (W1–W5 explained)
 - [ ] **3.13 Local Docker delivery (E-01)** — `Dockerfile` targets `run` + `tools`; `docker-compose.yml` (db, setup, app, scheduler); `scripts/scheduler.mts`; CI jobs `compose-smoke` + `publish` to GHCR on `main`; README run steps + cloud-issue note; Google OAuth redirect for localhost — *done when* CI smoke test is green, image is on GHCR, and `docker compose up` on a clean machine shows the app with seeded data
 - [ ] **3.13-cloud (only if an account appears)** — managed Postgres, container service, scheduled job, secrets, deploy job, logs in console, budget alert
 - [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
@@ -139,6 +139,7 @@
 - [ ] Bonus write-ups (only for items marked "go")
 
 ## Phase 6 — Demo & submission
+- [ ] **Final end-to-end test with a fork (P-04)** — fork snyk-labs/nodejs-goof, add it, push jquery 3.5.0 → "Fix pushed" closes with commit proof; push to a non-default branch → stays open; partial lodash upgrade → still vulnerable; reset to 2.2.4 for the video
 - [ ] Assessor test accounts verified on the live URL
 - [ ] Video script: 2 roles → failure case → running containers + DB tour → say why it's local (E-01) (≤ 5 min)
 - [ ] Video recorded, on camera, audio checked, uploaded, link shareable

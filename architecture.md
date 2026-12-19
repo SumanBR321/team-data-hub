@@ -527,7 +527,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | E10 | Access | Uninvited Google account | "Not invited" page, no DB row | ✅ |
 | E11 | Abuse | Two scans of one repo within 60 s | Second → 429 | ✅ |
 | E12 | Idempotency | Same scan run twice on the same commit | Identical findings, no duplicates, raw bodies stored once | ✅ |
-| E13 | Closing | Partial upgrade: goof lockfile with lodash 4.17.4 → 4.17.10 (fixture pair) | Old finding closed; new finding open for 4.17.10 (still 8 flaws) with "still vulnerable — needs ≥ X" | ✅ |
+| E13 | Closing | Partial upgrade: goof lockfile with lodash 4.17.4 → 4.17.19 (a version goof doesn't already contain) | Old finding closed; new finding open for 4.17.19 with "still vulnerable — needs ≥ X" | ✅ |
 | E14 | Closing | Fix exists only on a non-default branch (scanner reads the default branch, D-38) | Finding stays open | ✅ |
 | W1 | Ranking quality | nodejs-goof's 22 flaws without a CVE alias | No KEV/EPSS → ranked by severity only; an exploited flaw can sink | ⚠️ weak — KEV/EPSS are keyed by CVE; fix: map GHSA→CVE from other sources |
 | W2 | Ranking quality | OWASP/NodeGoat: 96 of 138 findings are dev-only | Ranked like runtime dependencies (only a badge marks them) | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
