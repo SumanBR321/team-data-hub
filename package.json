@@ -12,14 +12,16 @@
     "db:setup": "node --env-file-if-exists=.env scripts/db-setup.mts",
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mts",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.mts",
-    "collect:demo": "tsx --env-file=.env scripts/collect-demo.ts"
+    "collect:demo": "tsx --env-file=.env scripts/collect-demo.ts",
+    "process:demo": "tsx --env-file=.env scripts/process-demo.ts"
   },
   "dependencies": {
     "next": "16.5.3",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
@@ -27,6 +29,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/semver": "^7.8.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

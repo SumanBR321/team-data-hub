@@ -515,10 +515,10 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 
 | # | Area | Case | Expected | Verdict expected |
 |---|---|---|---|---|
-| E1 | Detection | snyk-labs/nodejs-goof: jquery@2.2.4 | 1 finding, 4 flaws, KEV = yes (CVE-2020-11023), ranked #1 of 148 | ✅ |
+| E1 | Detection | snyk-labs/nodejs-goof: jquery@2.2.4 | 1 finding, 4 flaws, KEV = yes (CVE-2020-11023), ranked #1 of 142 | ✅ |
 | E2 | Detection | snyk-labs/nodejs-goof: minimist@1.2.5 | 1 finding, 1 flaw (GHSA-xvch-5gv4-984h), not KEV | ✅ |
-| E3 | Ranking | snyk-labs/nodejs-goof (148 findings) | Top order: jquery@2.2.4 (KEV) → y18n (EPSS 69.6%) → st@0.2.4 (34.0%) → ejs (32.8%, CRITICAL) → mongoose@4.2.4 — as recorded in `docs/demo-repos.md` | ✅ |
-| E4 | Closing | goof lockfile, then the same lockfile with jquery → 3.5.0 (fixture pair; live via a fork if P-04 = b) | jquery finding `closed`, `upgraded_or_removed`, evidence SHA recorded; the other 147 stay open | ✅ |
+| E3 | Ranking | snyk-labs/nodejs-goof (142 findings) | Top order: jquery@2.2.4 (KEV) → y18n (EPSS 69.6%) → st@0.2.4 (34.0%) → ejs (32.8%, CRITICAL) → mongoose@4.2.4 — as recorded in `docs/demo-repos.md` | ✅ |
+| E4 | Closing | goof lockfile, then the same lockfile with jquery → 3.5.0 (fixture pair; live via a fork if P-04 = b) | jquery finding `closed`, `upgraded_or_removed`, evidence SHA recorded; the other 141 stay open | ✅ |
 | E5 | Robustness | Contrast-Security-OSS/NodeTestBench (lockfile v1) | Scan `failed`, message "Only npm lockfile v2/v3 supported", nothing closed | ✅ |
 | E6 | Robustness | OSV returns 500 mid-scan | Scan `failed`, open findings unchanged, `scan.failed` logged | ✅ |
 | E7 | Input validation | `https://evil.com/x`, `github.com/a/b/../../c`, missing repo | Rejected (400 / 404), no network call to non-GitHub hosts | ✅ |
@@ -530,7 +530,7 @@ All inputs validated with `zod`; errors return `{error}` with 400/403/404/429.
 | E13 | Closing | Partial upgrade: goof lockfile with lodash 4.17.4 → 4.17.10 (fixture pair) | Old finding closed; new finding open for 4.17.10 (still 8 flaws) with "still vulnerable — needs ≥ X" | ✅ |
 | E14 | Closing | Fix exists only on a non-default branch (scanner reads the default branch, D-38) | Finding stays open | ✅ |
 | W1 | Ranking quality | nodejs-goof's 22 flaws without a CVE alias | No KEV/EPSS → ranked by severity only; an exploited flaw can sink | ⚠️ weak — KEV/EPSS are keyed by CVE; fix: map GHSA→CVE from other sources |
-| W2 | Ranking quality | OWASP/NodeGoat: 104 of 146 findings are dev-only | Ranked like runtime dependencies (only a badge marks them) | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
+| W2 | Ranking quality | OWASP/NodeGoat: 96 of 138 findings are dev-only | Ranked like runtime dependencies (only a badge marks them) | ⚠️ weak — no reachability; fix: down-weight `is_dev` (needs stakeholder input) |
 | W3 | Precision | KEV-listed jquery flaw in an app that never calls the vulnerable function | Still ranked #1 | ⚠️ weak — we match versions, not code; false urgency |
 | W4 | Coverage | Repo with `yarn.lock` / no lockfile / private | "Unsupported" — **no findings ≠ safe** | ❌ fail for those users — out of scope (D-11) |
 | W5 | Stability | Re-run E1–E3 on live data weeks later | Counts drift as OSV adds advisories | ⚠️ weak — why expected values are pinned to a snapshot |
