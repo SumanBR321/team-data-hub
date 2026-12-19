@@ -6,8 +6,8 @@ Each repo is **pinned to a commit** (below). Copies of their lockfiles at those 
 
 | Repo | Who maintains it | Team in seed data | Why we use it |
 |---|---|---|---|
-| [snyk-labs/nodejs-goof](https://github.com/snyk-labs/nodejs-goof) | Snyk (security vendor) — deliberately vulnerable demo app | **Payments** | 148 findings incl. one **actively exploited** (jquery) — the ranked fix queue story |
-| [OWASP/NodeGoat](https://github.com/OWASP/NodeGoat) | OWASP — security training app | **Platform** | 146 findings, **104 of them dev-only** — the "dev" badge / "hide dev" story (D-37, W2) |
+| [snyk-labs/nodejs-goof](https://github.com/snyk-labs/nodejs-goof) | Snyk (security vendor) — deliberately vulnerable demo app | **Payments** | 142 findings incl. one **actively exploited** (jquery) — the ranked fix queue story |
+| [OWASP/NodeGoat](https://github.com/OWASP/NodeGoat) | OWASP — security training app | **Platform** | 138 findings, **96 of them dev-only** — the "dev" badge / "hide dev" story (D-37, W2) |
 | [Contrast-Security-OSS/NodeTestBench](https://github.com/Contrast-Security-OSS/NodeTestBench) | Contrast Security — archived test app | Platform | **Old lockfile v1** → "Only npm lockfile v2/v3 supported" — the failure case (E5). Archived, so it never changes |
 | [cr0hn/vulnerable-node](https://github.com/cr0hn/vulnerable-node) | Community vulnerable app | (fixture only) | Small lockfile **v3** (124 packages, 7 findings) for fast parser tests |
 
@@ -22,7 +22,9 @@ Each repo is **pinned to a commit** (below). Copies of their lockfiles at those 
 
 ## Expected results at those commits (live OSV + CISA KEV + FIRST EPSS, 18 Dec 2026)
 
-### snyk-labs/nodejs-goof — 1,035 packages → **148 findings** (51 dev), 236 flaws, 22 flaws without a CVE
+### snyk-labs/nodejs-goof — 980 distinct package versions → **142 findings** (45 dev), 236 flaws, 22 flaws without a CVE
+
+> Computed by our own pipeline (step 3.7, `npm run process:demo`). An earlier quick count said 148 / 51 dev: it counted a version installed as both runtime and dev twice. Merging those (D-48) gives 142.
 Expected top of the ranked queue:
 
 | # | Finding | Why |
@@ -35,7 +37,7 @@ Expected top of the ranked queue:
 
 Also present: lodash 4.17.4 (9 flaws), 4.17.10 (8), 4.17.15 **dev** (5), 4.17.21 (2 — even the newest lodash has open flaws → "No fixed version published"); minimist 1.2.5 (1 flaw).
 
-### OWASP/NodeGoat — 1,170 packages → **146 findings** (**104 dev**), 222 flaws, 18 without a CVE, **no** actively exploited flaws
+### OWASP/NodeGoat — 1,091 distinct package versions → **138 findings** (**96 dev**), 222 flaws, 18 without a CVE, **no** actively exploited flaws
 Top: y18n@3.2.1 (EPSS 69.6%), decode-uri-component@0.2.0 (22.7%), then several **dev-only** lodash versions (20.6%, CRITICAL).
 
 ### Contrast-Security-OSS/NodeTestBench — `lockfileVersion: 1`
