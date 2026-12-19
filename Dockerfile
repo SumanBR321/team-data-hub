@@ -5,6 +5,8 @@
 
 # Stage 1: install dependencies and build.
 FROM node:26-alpine AS build
+# Links published images to this repo, so GitHub Container Registry grants the repo's workflow write access.
+LABEL org.opencontainers.image.source=https://github.com/SumanBR321/team-data-hub
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -19,6 +21,7 @@ CMD ["npm", "run", "scan:all"]
 
 # Stage 3: small runtime image with only the standalone server. Last stage = the default target.
 FROM node:26-alpine AS run
+LABEL org.opencontainers.image.source=https://github.com/SumanBR321/team-data-hub
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=build /app/.next/standalone ./

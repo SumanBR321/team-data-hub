@@ -14,7 +14,7 @@ export type Source = {
   commit(repo: RepoRef): Promise<RawResponse>;
   lockfile(repo: RepoRef, sha: string): Promise<RawResponse>;
   osvBatch(packages: PackageVersion[]): Promise<RawResponse[]>;
-  vuln(id: string): Promise<RawResponse>;
+  vuln(id: string, modified?: string): Promise<RawResponse>; // modified = OSV's last-change time from the batch answer
   kev(): Promise<RawResponse>;
   epss(cves: string[]): Promise<RawResponse[]>;
 };
@@ -28,7 +28,19 @@ export function liveSource(scanRunId: number): Source {
     commit: async (repo) => save(await fetchLatestCommit(repo)),
     lockfile: async (repo, sha) => save(await fetchLockfile(repo, sha)),
     osvBatch: async (packages) => Promise.all((await queryBatch(packages)).map(save)),
-    vuln: async (id) => save(await fetchVuln(id)),
+    // B-02 improvement (D-21): OSV's batch answer says when each flaw last changed. If we already stored that
+    // flaw's details and they're not older, reuse them instead of asking again. OSV_DETAIL_CACHE=off disables
+    // it (used to measure the difference, docs/bonus.md).
+    vuln: async (id, modified) => {
+      if (modified && process.env.OSV_DETAIL_CACHE !== "off") {
+        const stored = await asSystem("osv detail cache", (tx) => latestRaw(tx, "osv", `osv:vuln:${id}`));
+        const storedModified = (stored?.body as { modified?: string } | undefined)?.modified;
+        if (stored?.httpStatus === 200 && storedModified && Date.parse(storedModified) >= Date.parse(modified)) {
+          return { provider: "osv", requestKey: `osv:vuln:${id}`, httpStatus: 200, text: JSON.stringify(stored.body) };
+        }
+      }
+      return save(await fetchVuln(id));
+    },
     // The KEV catalogue is the same for everyone: re-download at most once a day (architecture rule 5).
     kev: async () => {
       const stored = await asSystem("kev freshness", (tx) => latestRaw(tx, "kev", "kev:catalog"));

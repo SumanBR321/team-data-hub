@@ -2,6 +2,7 @@ import pg from "pg";
 import { afterAll, describe, expect, it } from "vitest";
 import { asSystem } from "@/lib/db";
 import type { RawResponse } from "@/pipeline/collect/http";
+import { liveSource } from "@/pipeline/source";
 import { isFresh, latestRaw, saveRaw } from "@/pipeline/store/raw";
 
 // Raw storage (R-02, D-28) against the real database, as the pipeline account.
@@ -49,5 +50,24 @@ describe.skipIf(!process.env.DATABASE_URL_JOB)("raw storage", () => {
     expect(isFresh(stored, 24, new Date("2026-12-19T23:00:00Z"))).toBe(true);
     expect(isFresh(stored, 24, new Date("2026-12-20T01:00:00Z"))).toBe(false);
     expect(isFresh(null, 24)).toBe(false);
+  });
+});
+
+// B-02: the OSV detail cache reuses stored details when OSV says the flaw hasn't changed since.
+
+describe.skipIf(!process.env.DATABASE_URL_JOB)("OSV detail cache (B-02)", () => {
+  const ID = "TEST-CACHE-0001";
+  afterAll(async () => {
+    const owner = new pg.Client({ connectionString: process.env.DATABASE_URL_OWNER });
+    await owner.connect();
+    await owner.query("DELETE FROM raw_responses WHERE request_key = $1", [`osv:vuln:${ID}`]);
+    await owner.end();
+  });
+
+  it("answers from storage when the stored copy is not older than OSV's modified time", async () => {
+    const stored = { id: ID, modified: "2026-12-01T00:00:00Z", summary: "stored copy" };
+    await asSystem("test", (tx) => saveRaw(tx, { provider: "osv", requestKey: `osv:vuln:${ID}`, httpStatus: 200, text: JSON.stringify(stored) }, null));
+    const answer = await liveSource(0).vuln(ID, "2026-11-30T00:00:00Z"); // OSV says: last changed before our copy
+    expect(JSON.parse(answer.text)).toEqual(stored); // no network call needed (this id doesn't exist at OSV)
   });
 });

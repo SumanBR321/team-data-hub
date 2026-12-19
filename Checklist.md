@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.13 done; UI polish later) |
-| **Next action** | Commit 3.13 → push → check CI compose-smoke + publish; make the GHCR packages public. Then ask: 3.14 (B-02 cache + measurement) or Phase 5 docs |
+| **Phase** | **3 + 4 done** (build, bonus B-02/B-03, testing); next Phase 5 documents |
+| **Next action** | Commit 3.14 + Phase 4 → fix CI publish (repo Settings → Actions → Workflow permissions: Read and write) → Phase 5 docs (README, safety note, operations note, decision-log §4, Part C) |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -42,7 +42,7 @@
 | [ ] | S-02 | README: role permission matrix (R-08) | Admin / Manager / Member table | |
 | [ ] | S-03 | Demo video ≤ 5 min, on camera, clear audio | Shows 2 roles, 1 failure case, **tour of the running containers + database** (E-01, cloud issue said on camera); length ≤ 5:00 | |
 | [ ] | S-04 | Decision log | `docs/decision-log.md` covers questions, assumptions, trade-offs, one-dev manageability | `docs/decision-log.md` |
-| [ ] | S-05 | Automated tests incl. data & role separation | Tests run in CI and pass; at least one test proves a user can't see another org/team's data | |
+| [x] | S-05 | Automated tests incl. data & role separation | Tests run in CI and pass; at least one test proves a user can't see another org/team's data | 159 tests; `tests/integration/rls.test.ts`, `services.test.ts`, `tests/unit/permissions.test.ts` |
 | [x] | S-06 | ≥ 10 eval cases, expected vs actual, ≥ 3 fail/weak + why | Table/file exists with all columns filled | `docs/eval-results.md` (19 cases: 14 pass, 4 weak, 1 fail) |
 | [ ] | S-07 | DB migration scripts + seed data | Running them on an empty DB produces a working, assessable app | |
 | [ ] | S-08 | Safety note | Covers secrets, input validation, untrusted data, access control | |
@@ -122,13 +122,13 @@
 - [x] **3.12 Eval** — `scripts/eval-snapshot.ts` (pinned snapshot `tests/fixtures/eval/snapshot.json` from stored raw + live check of upgrade versions), `scripts/eval.ts` (19 cases run on the real pipeline, services, sign-in rules and database) → `docs/eval-results.md`; CI runs it non-blocking and uploads the report — *done:* 14 pass · 4 weak · 1 fail (W1–W5 explained)
 - [x] **3.13 Local Docker delivery (E-01)** — `Dockerfile` (build / tools / run), `docker-compose.yml` (db, setup one-shot, app with healthcheck + AUTH_TRUST_HOST, scheduler), `scripts/scheduler.ts` (02:00 IST, tested); CI `compose-smoke` (whole stack healthy) + `publish` (ghcr.io/sumanbr321/team-data-hub and -tools on main); README run steps + cloud-issue note — *done:* `docker compose up --build` locally: setup created accounts/migrations/seed and scanned (goof 142, NodeGoat 138, NodeTestBench failed as designed), app healthy, scheduler waiting; setup re-run is idempotent
 - [ ] **3.13-cloud (only if an account appears)** — managed Postgres, container service, scheduled job, secrets, deploy job, logs in console, budget alert
-- [ ] **3.14 B-02** — measure scan timings (p50/p95), add OSV detail cache, measure again — *done when* before/after numbers recorded
+- [x] **3.14 B-02** — OSV detail cache in `src/pipeline/source.ts` (reuse stored details when OSV's `modified` isn't newer; `OSV_DETAIL_CACHE=off` to compare), `scripts/measure.ts`; write-up `docs/bonus.md` (B-02 + B-03, B-01 not done) — *done:* median scan of nodejs-goof 23.8 s → 3.5 s (OSV details 20.3 s → 0.1 s), ~2 h → ~18 min nightly for 1,500 repos
 
 ## Phase 4 — Testing & evaluation
-- [ ] Unit/integration tests for collection, storage, processing, presentation (R-05)
-- [ ] Tests for **data separation** (org/team/user) and **role separation** (S-05)
-- [ ] ≥ 10 evaluation cases, ≥ 3 failing/weak, explained (S-06)
-- [ ] Tests + scan green in CI on every push
+- [x] Unit/integration tests for collection, storage, processing, presentation (R-05) — collect (26), raw store + cache (6), process (25), scan (7), API wrapper/presentation (12), services (17), sign-in (10), scheduler (3)
+- [x] Tests for **data separation** (org/team/user) and **role separation** (S-05) — `rls.test.ts` (27), `permissions.test.ts` (21), `services.test.ts` (17)
+- [x] ≥ 10 evaluation cases, ≥ 3 failing/weak, explained (S-06) — `docs/eval-results.md`: 14 pass · 4 weak · 1 fail
+- [x] Tests + scan green in CI on every push — tests, gitleaks, npm audit, compose smoke test green; ⚠️ `publish` job failed on f596b2d (likely repo workflow permissions → set Read and write)
 
 ## Phase 5 — Documentation
 - [ ] README complete (all S-02 rows above)

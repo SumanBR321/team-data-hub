@@ -17,7 +17,8 @@
     "scan:all": "tsx --env-file-if-exists=.env scripts/scan-all.ts",
     "reprocess": "tsx --env-file-if-exists=.env scripts/reprocess.ts",
     "eval:snapshot": "tsx --env-file-if-exists=.env scripts/eval-snapshot.ts",
-    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts"
+    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
+    "measure": "tsx --env-file-if-exists=.env scripts/measure.ts"
   },
   "dependencies": {
     "next": "16.5.3",

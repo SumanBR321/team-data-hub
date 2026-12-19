@@ -108,7 +108,9 @@ export async function scanRepo(
     const idsByPackage = await timed("osv_batch", async () =>
       readBatchAnswers(deps, (await source.osvBatch(deps)).map((r) => okJson(r.httpStatus, r.text, "OSV"))),
     );
-    const vulns = await timed("osv_details", () => fetchDetails(source, [...new Set([...idsByPackage.values()].flat().map((v) => v.id))]));
+    const latestChange = new Map<string, string>(); // flaw id → newest "modified" time OSV reported for it
+    for (const v of [...idsByPackage.values()].flat()) if (!latestChange.has(v.id) || v.modified > latestChange.get(v.id)!) latestChange.set(v.id, v.modified);
+    const vulns = await timed("osv_details", () => fetchDetails(source, latestChange));
 
     // 6. ENRICH with KEV + EPSS
     const kev = await timed("kev", async () => {
@@ -163,11 +165,12 @@ function okJson(status: number, text: string, provider: string): unknown {
   return JSON.parse(text);
 }
 
-// OSV details, 10 at a time (polite to the provider, fast enough for ~250 flaws).
-async function fetchDetails(source: Source, ids: string[]): Promise<Map<string, NormalisedVuln>> {
+// OSV details, 10 at a time (polite to the provider). The Source may answer from its cache (B-02).
+async function fetchDetails(source: Source, latestChange: Map<string, string>): Promise<Map<string, NormalisedVuln>> {
+  const ids = [...latestChange.keys()];
   const out = new Map<string, NormalisedVuln>();
   for (let i = 0; i < ids.length; i += 10) {
-    const answers = await Promise.all(ids.slice(i, i + 10).map((id) => source.vuln(id)));
+    const answers = await Promise.all(ids.slice(i, i + 10).map((id) => source.vuln(id, latestChange.get(id))));
     for (const a of answers) {
       const v = normaliseVuln(okJson(a.httpStatus, a.text, "OSV"));
       out.set(v.id, v);
