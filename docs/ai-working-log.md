@@ -33,6 +33,7 @@
 | 17 | 18 Dec | "Prepare demo repos for the scanner" | AI planned **3 new repos of our own** with pinned vulnerable versions | ⚠️ Worse option | **I suggested** using public repos made for security testing instead; AI then checked candidates live (nodejs-goof: 148 findings, 1 actively exploited) and pinned them to commits (D-47) |
 | 18 | 18 Dec | (same) | AI ran a command that **deleted the old lockfile fixtures in the same step as downloading new ones**; the download failed (GitHub's 60/hour unauthenticated limit), so for a moment there were no fixtures | ❌ AI mistake | Noticed from the output; re-downloaded via `git ls-remote` + raw URLs, which don't use that limit. Lesson: never delete before the replacement succeeds |
 | 19 | 18 Dec | (same) | While computing expected results, found real lockfiles list the **same package@version twice** (runtime and dev) | ✅ Useful | Would have broken our unique key in step 3.7; recorded as rule D-48 before writing the parser |
+| 20 | 19 Dec | "Build step 3.6 (provider clients + raw storage)" | In the demo script AI saved all responses with `Promise.all` on **one** database transaction, i.e. several queries at once on one connection | ❌ AI mistake | The pg library printed a deprecation warning on the first run; changed to saving one at a time and re-ran (warning gone). Same rule applies to all pipeline code |
 
 ## Part C draft (fill from the log above)
 
