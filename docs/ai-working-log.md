@@ -37,6 +37,7 @@
 | 21 | 19 Dec | "Build step 3.7 (processing)" | AI wrote a test expecting jquery's CVE-2020-11023 EPSS score to be > 90%, mixing it up with the highest score across **all** of jquery's flaws (99%) | ❌ AI mistake | The test failed against the recorded fixture (84.9%); fixed the test to the recorded value |
 | 22 | 19 Dec | (same) | Running our own pipeline on goof gave **142** findings, not the **148** in our docs: the earlier quick count (AI's Python check) counted runtime+dev duplicates twice | ⚠️ Earlier number wrong | Our code applies rule D-48; docs corrected to the computed numbers (goof 142/45 dev, NodeGoat 138/96 dev) |
 | 23 | 19 Dec | "Build step 3.9 (Google sign-in)" | Two bugs in AI's first version: (1) one SQL parameter used as both a number and text (`$1` and `$1::text`) — PostgreSQL refused it; (2) integration test files ran in parallel against the one shared database and broke each other's counts | ❌ AI mistakes | Both caught by the test run; rewrote the query as two plain statements and made test files run one at a time (`fileParallelism: false`) |
+| 24 | 19 Dec | "Build step 3.10 (permissions + API)" | AI's first `deny()` wrote the "permission denied" audit record **inside the same transaction it then aborted** — the rollback would have erased every record of refused actions (same flaw in the scan rate-limit log) | ❌ AI design flaw | Caught by AI while reviewing before running tests; both now write in their own transaction; a test proves a refused assign still leaves its record |
 
 ## Part C draft (fill from the log above)
 

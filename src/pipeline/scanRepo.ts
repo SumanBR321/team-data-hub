@@ -44,10 +44,7 @@ async function startScan(repoId: number, trigger: Trigger, triggeredBy: number |
         [repoId],
       );
       const age = last.rows[0]?.age;
-      if (age !== undefined && age < RATE_LIMIT_SECONDS) {
-        await activity(tx, null, "scan.rate_limited", "repo", repoId, repo, { trigger, triggered_by: triggeredBy });
-        throw new RateLimited(RATE_LIMIT_SECONDS - age);
-      }
+      if (age !== undefined && age < RATE_LIMIT_SECONDS) return { repo, scanRunId: 0, limitedFor: RATE_LIMIT_SECONDS - age };
     }
     const run = await tx.query(
       "INSERT INTO scan_runs (repo_id, trigger, triggered_by, status) VALUES ($1, $2, $3, 'running') RETURNING id",
@@ -55,7 +52,7 @@ async function startScan(repoId: number, trigger: Trigger, triggeredBy: number |
     );
     const scanRunId: number = run.rows[0].id;
     await activity(tx, triggeredBy, "scan.started", "scan_run", scanRunId, repo, { trigger });
-    return { repo, scanRunId };
+    return { repo, scanRunId, limitedFor: 0 };
   });
 }
 
@@ -72,7 +69,12 @@ export async function scanRepo(
   triggeredBy: number | null = null,
   makeSource: (scanRunId: number) => Source = liveSource,
 ): Promise<ScanResult> {
-  const { repo, scanRunId } = await startScan(repoId, trigger, triggeredBy);
+  const { repo, scanRunId, limitedFor } = await startScan(repoId, trigger, triggeredBy);
+  if (limitedFor > 0) {
+    // Logged in its own transaction (the check above has already finished), then refused → HTTP 429.
+    await asSystem("scan rate limited", (tx) => activity(tx, triggeredBy, "scan.rate_limited", "repo", repoId, repo, { trigger }));
+    throw new RateLimited(limitedFor);
+  }
   const source = makeSource(scanRunId);
   const timings: Record<string, number> = {};
   const timed = async <T>(stage: string, fn: () => Promise<T>): Promise<T> => {
