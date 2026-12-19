@@ -78,7 +78,7 @@ User menu: name, role badge, team, **Sign out**.
 Centred card on canvas: app name, one sentence ("One ranked fix list for your team's npm repos"), dark button **Sign in with Google**. Footer note: "Access is by invitation."
 
 ### P2 Not invited (`/not-invited`) — failure case for the video
-Card: "You're not invited yet" · "Signed in as a•••@gmail.com. Ask your Admin to invite this address." · **Sign out**. No data, no DB row.
+Card: "You're not invited yet" · "This Google account doesn't have access… Ask your Admin to invite your email address" · **Back to sign in**. No data, no DB row. The email is **not** shown or put in the URL: an uninvited person has no session, and personal data never goes in URLs (changed in step 3.9).
 
 ### P3 Fix queue (`/`) — Member, Manager, Admin
 1. **Summary strip** (4 small cards, each clickable = filter): Open · Actively exploited · Needs reassignment (Manager/Admin) · Assigned to me (Member).

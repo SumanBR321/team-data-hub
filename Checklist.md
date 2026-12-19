@@ -10,8 +10,8 @@
 
 | Field | Value |
 |-------|-------|
-| **Phase** | **3 — Build** (3.1–3.8 done) |
-| **Next action** | Commit 3.8 → ask before 3.9 (Google sign-in with invite check) |
+| **Phase** | **3 — Build** (3.1–3.9 done) |
+| **Next action** | Commit 3.9 → ask before 3.10 (permissions module + API routes). Note for 3.13: Docker needs AUTH_TRUST_HOST=true (production mode) |
 | **Blockers** | None hard. Cloud replaced by **local Docker delivery** (stakeholder answer to Q-01, 18 Dec → exception E-01, decision log §5). Open: P-04 (fork for live closing demo), P-05 (Docker Desktop on laptop) |
 | **Deadline** | **20 Dec 2026 EOD IST** |
 | **Last updated** | 17 Dec 2026 |
@@ -116,7 +116,7 @@
 - [x] **3.6 Collect + raw store** — `src/pipeline/collect/` (http, github, osv, kev, epss — network only, inputs validated, token only as a header, size limits, batching) + `src/pipeline/store/raw.ts` (saveRaw: identical body stored once; latestRaw; isFresh); recorded fixtures in `tests/fixtures/providers/`; `npm run collect:demo` stores real responses — *done:* 65 tests pass (25 client tests with fake fetch, 5 raw-store tests on the real DB)
 - [x] **3.7 Process** — `src/pipeline/process/`: lockfile (v2/v3, v1 rejected, scoped names, duplicates merged D-48), osv (CVE alias, severity rank, minimum fix via semver, withdrawn, batch matching), enrich (KEV, EPSS), findings (group, rank, reason, fix hint), reconcile (plan: open / update / close upgraded_or_removed / advisory_changed / still-vulnerable) — *done:* 90 tests pass; `npm run process:demo` on real goof data → 142 findings, jquery@2.2.4 #1
 - [x] **3.8 Orchestration** — `src/pipeline/source.ts` (live: fetch + save raw first; stored: replay raw, no network), `scanRepo.ts` (stages 0–9, rate limit 1/min for on-demand, scan_runs with per-stage timings, one-transaction writes, activity log, failed scan changes nothing), `scanAll.ts` (5 at a time), scripts `scan:all`, `reprocess`; seed adds the public test repos — *done:* 97 tests pass; live scan: goof 142 findings (jquery #1), NodeGoat 138, NodeTestBench fails 'Only npm lockfile v2/v3 supported'; 2nd scan opens 0; reprocess from stored raw = same 142
-- [ ] **3.9 Sign-in** — Auth.js Google, invite check, not-invited page, `withUser` RLS context — *done when* invited user signs in locally, uninvited sees the page
+- [x] **3.9 Sign-in** — Auth.js v5 + Google (`src/lib/auth.ts`), sign-in rules in `src/lib/signin.ts` (verified email + invited + not disabled; first login logged; user re-read every request), pages `/signin`, `/not-invited`, temporary home showing the RLS view; theme tokens in globals.css — *done:* 107 tests pass; live: 4 invited accounts (2 admins, manager, member) signed in, an uninvited Gmail got the not-invited page with only an `auth.denied` log line
 - [ ] **3.10 Services + API** — permissions, repos (URL validation), scan trigger (rate limit), assign, fix-pushed, invites, move user (`needs_reassignment`), orgs/teams, activity — *done when* API role tests pass
 - [ ] **3.11 Views** — build exactly from `docs/ui-spec.md` (P1–P9, all states in §5, theme tokens in §2) — *done when* each role sees the right screens locally and every state is reachable
 - [ ] **3.12 Eval** — `scripts/eval.ts` → `docs/eval-results.md` (E1–E12, W1–W5) — *done when* the table has expected vs actual filled
