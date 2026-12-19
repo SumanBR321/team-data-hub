@@ -7,23 +7,24 @@ export type PackageVersion = { name: string; version: string };
 const OSV = "https://api.osv.dev/v1";
 const BATCH_LIMIT = 900; // OSV accepts up to 1,000 queries per batch; stay under it
 
+// The batch requests for a package list: same packages → same body → same key, so the stored-raw
+// replay (reprocess) can find exactly the answers a live scan saved.
+export function batchRequests(packages: PackageVersion[]): { key: string; body: string }[] {
+  return chunk(packages, BATCH_LIMIT).map((part) => {
+    const body = JSON.stringify({
+      queries: part.map((p) => ({ package: { name: p.name, ecosystem: "npm" }, version: p.version })),
+    });
+    return { key: `osv:querybatch:${sha256(body)}`, body };
+  });
+}
+
 // Asks "which of these name@version have flaws?". Returns one raw response per batch of ≤ 900.
 // The answer contains only flaw ids + modified times; details come from fetchVuln.
 export async function queryBatch(packages: PackageVersion[], deps: CollectDeps = {}): Promise<RawResponse[]> {
   const responses: RawResponse[] = [];
-  for (const part of chunk(packages, BATCH_LIMIT)) {
-    const body = JSON.stringify({
-      queries: part.map((p) => ({ package: { name: p.name, ecosystem: "npm" }, version: p.version })),
-    });
+  for (const { key, body } of batchRequests(packages)) {
     responses.push(
-      await request(
-        "osv",
-        `osv:querybatch:${sha256(body)}`, // same question → same key, so identical answers are stored once
-        `${OSV}/querybatch`,
-        { method: "POST", headers: { "Content-Type": "application/json" }, body },
-        deps,
-        50 * 1024 * 1024,
-      ),
+      await request("osv", key, `${OSV}/querybatch`, { method: "POST", headers: { "Content-Type": "application/json" }, body }, deps, 50 * 1024 * 1024),
     );
   }
   return responses;
