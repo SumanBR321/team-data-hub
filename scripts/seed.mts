@@ -52,12 +52,26 @@ async function main() {
         [u.email, u.name, u.role, teamId ? orgId : null, teamId],
       );
     }
+    // Public repos made for security testing, as scan targets (D-47, docs/demo-repos.md).
+    // Their findings appear after the first scan: npm run scan:all
+    const repos: [string, string, string][] = [
+      ["Payments", "snyk-labs", "nodejs-goof"],
+      ["Platform", "OWASP", "NodeGoat"],
+      ["Platform", "Contrast-Security-OSS", "NodeTestBench"], // lockfile v1 → the failure case (E5)
+    ];
+    for (const [team, owner, name] of repos) {
+      await client.query(
+        "INSERT INTO repos (team_id, owner, name) VALUES ($1, $2, $3) ON CONFLICT (team_id, owner, name) DO NOTHING",
+        [teamIds[team], owner, name],
+      );
+    }
     await client.query("COMMIT");
 
     const counts = await client.query(
       `SELECT (SELECT count(*) FROM organisations) AS organisations,
               (SELECT count(*) FROM teams) AS teams,
-              (SELECT count(*) FROM users) AS users`,
+              (SELECT count(*) FROM users) AS users,
+              (SELECT count(*) FROM repos) AS repos`,
     );
     console.log("seeded:", counts.rows[0]); // counts only — never print emails
   } catch (err) {

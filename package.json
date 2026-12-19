@@ -13,7 +13,9 @@
     "db:migrate": "node --env-file-if-exists=.env scripts/migrate.mts",
     "db:seed": "node --env-file-if-exists=.env scripts/seed.mts",
     "collect:demo": "tsx --env-file=.env scripts/collect-demo.ts",
-    "process:demo": "tsx --env-file=.env scripts/process-demo.ts"
+    "process:demo": "tsx --env-file=.env scripts/process-demo.ts",
+    "scan:all": "tsx --env-file-if-exists=.env scripts/scan-all.ts",
+    "reprocess": "tsx --env-file-if-exists=.env scripts/reprocess.ts"
   },
   "dependencies": {
     "next": "16.5.3",

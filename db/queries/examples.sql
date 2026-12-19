@@ -34,7 +34,7 @@ FROM findings f
 JOIN repos r ON r.id = f.repo_id
 JOIN teams t ON t.id = r.team_id
 WHERE t.name = 'Payments' AND f.status = 'open'
-ORDER BY f.in_kev DESC, f.max_epss DESC NULLS LAST, f.max_severity_rank DESC, f.flaw_count DESC;
+ORDER BY f.in_kev DESC, f.max_epss DESC NULLS LAST, f.max_severity_rank DESC, f.flaw_count DESC, f.package, f.version;
 
 -- 5. Scan health in the last 24 hours (operations, S-09)
 SELECT status, count(*) FROM scan_runs
