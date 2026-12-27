@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { FindingActions } from "@/components/FindingActions";
 import { Shell } from "@/components/Shell";
-import { Badge, Card, Chip, EmptyState, Notice, PageTitle, SeverityBadge, StatCard } from "@/components/ui";
+import { NavSelect } from "@/components/NavSelect";
+import { BigTag, Chance, EmptyState, link as linkStyle, Notice, Panel, percent, SEVERITY, Severity, Tag, tagTone } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { FindingFilters, listFindings } from "@/services/findings";
 import { teamStats } from "@/services/org";
@@ -9,7 +10,8 @@ import { can } from "@/services/permissions";
 import { listRepos } from "@/services/repos";
 import { listUsers } from "@/services/users";
 
-// P3 Fix queue (docs/ui-spec.md): summary strip, reassignment banner, filters, ranked table with row actions.
+// P3 Fix queue (docs/ui-spec.md): the first finding as a large tag, then the rest as a ranked table whose
+// columns follow the ranking order (exploited, chance of exploit, severity, flaws).
 export default async function FixQueue({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await requireUser();
   const raw = Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v]).filter(([, v]) => v));
@@ -38,97 +40,151 @@ export default async function FixQueue({ searchParams }: { searchParams: Promise
   const s = stats.summary;
   const isMember = user.role === "member";
 
+  const isOpen = filters.status === "open";
+  const filtered = Boolean(filters.filter || filters.severity || filters.repo || filters.hide_dev || filters.team);
+  const first = isOpen ? findings[0] : undefined;
+  const rest = first ? findings.slice(1) : findings;
+
+  const actions = (f: (typeof findings)[number], onTag = false) => (
+    <FindingActions
+      findingId={f.id}
+      name={`${f.package}@${f.version}`}
+      assigneeId={f.assignee_id}
+      ownerName={f.assignee_name}
+      needsReassignment={f.needs_reassignment}
+      people={peopleByTeam.get(f.team_id) ?? []}
+      canAssign={can(user, "finding.assign", { teamId: f.team_id })}
+      canFixPushed={can(user, "finding.fix_pushed", { teamId: f.team_id, assigneeId: f.assignee_id })}
+      onTag={onTag}
+    />
+  );
+  const count = (n: number, label: string, href?: string) => {
+    const body = <><span className="text-2xl font-bold tabular-nums [font-stretch:85%]">{n}</span> {label}</>;
+    return href ? <Link href={href} className="underline decoration-field underline-offset-4 hover:decoration-ink">{body}</Link> : <span>{body}</span>;
+  };
+
   return (
     <Shell user={user} current="/">
-      <PageTitle title="Fix queue" context={`${repos.length} repo${repos.length === 1 ? "" : "s"} · ranked: actively exploited → chance of exploitation → severity`} />
-
-      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label="Open" value={s.open} href={link({ status: undefined, filter: undefined })} />
-        <StatCard label="Actively exploited" value={s.exploited} tone="danger" />
-        {isMember ? (
-          <StatCard label="Assigned to me" value={s.mine} href={link({ filter: "mine" })} />
-        ) : (
-          <StatCard label="Needs reassignment" value={s.needs_reassignment} tone="warning" href={link({ filter: "needs_reassignment" })} />
-        )}
-        <StatCard label="Closed this month" value={s.closed_this_month} tone="success" href={link({ status: "closed" })} />
+      <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h1 className="text-[1.75rem] leading-tight font-bold">Fix queue</h1>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+          {count(s.open, "open", "/")}
+          {count(s.exploited, "exploited now")}
+          {isMember ? count(s.mine, "assigned to me", "/?filter=mine") : count(s.needs_reassignment, s.needs_reassignment === 1 ? "needs a new owner" : "need a new owner", "/?filter=needs_reassignment")}
+          {count(s.closed_this_month, "closed this month", "/?status=closed")}
+        </div>
       </div>
 
-      {!isMember && s.needs_reassignment > 0 && (
-        <Notice tone="warning">
-          {s.needs_reassignment} finding{s.needs_reassignment === 1 ? " needs" : "s need"} reassignment — the owner moved team or left.{" "}
-          <Link className="underline" href={link({ filter: "needs_reassignment" })}>Show them</Link>
+      {!isMember && s.needs_reassignment > 0 && filters.filter !== "needs_reassignment" && (
+        <Notice>
+          {s.needs_reassignment === 1 ? "1 finding needs" : `${s.needs_reassignment} findings need`} a new owner because the last one moved team or left.{" "}
+          <Link className="font-semibold underline underline-offset-4" href={link({ filter: "needs_reassignment" })}>Show {s.needs_reassignment === 1 ? "it" : "them"}</Link>
         </Notice>
       )}
 
+      {first && (
+        <BigTag tone={tagTone(first)} className="settle mb-6">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <span className="tag-number hidden text-[7rem] leading-[0.8] sm:block" aria-hidden="true">1</span>
+            <div className="min-w-0 flex-[1_1_22rem]">
+              <p className="font-medium">Fix this first</p>
+              <h2 className="text-3xl leading-tight font-bold break-words">
+                <Link href={`/findings/${first.id}`} className="underline-offset-4 hover:underline">{first.package}@{first.version}</Link>
+              </h2>
+              <p className="mt-1 text-lg font-semibold">{first.fix_hint}</p>
+              <p className="mt-2 max-w-[60ch]">
+                {first.in_kev ? "Attackers are using this now. " : ""}
+                {first.max_epss !== null && `${percent(first.max_epss)} chance of an exploit attempt in the next 30 days. `}
+                {SEVERITY[first.max_severity_rank]} severity, {first.flaw_count} flaw{first.flaw_count === 1 ? "" : "s"}, in {first.repo}.
+              </p>
+            </div>
+            <div className="text-sm">
+              <p className="mb-1 font-medium">Owner</p>
+              {actions(first, true)}
+            </div>
+          </div>
+        </BigTag>
+      )}
+
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <Chip href={link({ status: undefined })} active={filters.status === "open"}>Open</Chip>
-        <Chip href={link({ status: "closed" })} active={filters.status === "closed"}>Closed</Chip>
-        <Chip href={link({ filter: filters.filter === "mine" ? undefined : "mine" })} active={filters.filter === "mine"}>Mine</Chip>
-        {!isMember && (
-          <Chip href={link({ filter: filters.filter === "needs_reassignment" ? undefined : "needs_reassignment" })} active={filters.filter === "needs_reassignment"}>Needs reassignment</Chip>
+        <div className="flex overflow-hidden rounded border border-field text-sm font-medium" role="group" aria-label="Status">
+          {(["open", "closed"] as const).map((v) => (
+            <Link key={v} href={link({ status: v === "open" ? undefined : v })} aria-current={filters.status === v ? "true" : undefined}
+              className={`flex min-h-9 items-center px-3.5 -outline-offset-2 ${filters.status === v ? "bg-enamel text-white" : "bg-surface hover:bg-ground"}`}>
+              {v === "open" ? "Open" : "Closed"}
+            </Link>
+          ))}
+        </div>
+        <NavSelect label="Whose findings" value={filters.filter ?? ""} options={[
+          { value: "", label: "Everyone's", href: link({ filter: undefined }) },
+          { value: "mine", label: "Assigned to me", href: link({ filter: "mine" }) },
+          ...(isMember ? [] : [{ value: "needs_reassignment", label: "Needs a new owner", href: link({ filter: "needs_reassignment" }) }]),
+        ]} />
+        <NavSelect label="Severity" value={filters.severity ?? ""} options={[
+          { value: "", label: "Any severity", href: link({ severity: undefined }) },
+          ...(["critical", "high", "moderate", "low"] as const).map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1), href: link({ severity: v }) })),
+        ]} />
+        {repos.length > 1 && (
+          <NavSelect label="Repo" value={filters.repo ? String(filters.repo) : ""} options={[
+            { value: "", label: "All repos", href: link({ repo: undefined }) },
+            ...repos.map((r) => ({ value: String(r.id), label: r.name as string, href: link({ repo: String(r.id) }) })),
+          ]} />
         )}
-        <Chip href={link({ hide_dev: filters.hide_dev ? undefined : "true" })} active={filters.hide_dev}>Hide dev</Chip>
-        {(["critical", "high", "moderate", "low"] as const).map((sev) => (
-          <Chip key={sev} href={link({ severity: filters.severity === sev ? undefined : sev })} active={filters.severity === sev}>{sev[0].toUpperCase() + sev.slice(1)}</Chip>
-        ))}
-        {repos.length > 1 && repos.map((r) => (
-          <Chip key={r.id} href={link({ repo: filters.repo === r.id ? undefined : String(r.id) })} active={filters.repo === r.id}>{r.name}</Chip>
-        ))}
-        {(filters.filter || filters.severity || filters.repo || filters.hide_dev || filters.status === "closed") && <Chip href="/">Clear filters</Chip>}
+        <NavSelect label="Development packages" value={filters.hide_dev ? "hide" : ""} options={[
+          { value: "", label: "All packages", href: link({ hide_dev: undefined }) },
+          { value: "hide", label: "Without dev packages", href: link({ hide_dev: "true" }) },
+        ]} />
+        {filtered && <Link href={isOpen ? "/" : "/?status=closed"} className={`${linkStyle} px-2 text-sm`}>Clear filters</Link>}
+        {findings.length > 0 && <span className="ml-auto text-sm text-ink-muted">Showing {findings.length}</span>}
       </div>
 
-      <Card className="overflow-x-auto p-0">
+      <Panel className="overflow-x-auto">
         {findings.length === 0 ? (
           repos.length === 0 ? (
-            <EmptyState title="No repos yet">{can(user, "repo.add", { teamId: user.teamId }) ? <Link href="/repos" className="text-primary">Add a repo</Link> : "Ask your Manager to add a repo."}</EmptyState>
+            <EmptyState title="No repos yet">{can(user, "repo.add", { teamId: user.teamId }) ? <><Link href="/repos" className={linkStyle}>Add a repo</Link> to start its first scan.</> : "Ask your Manager to add a repo."}</EmptyState>
+          ) : filtered ? (
+            <EmptyState title="Nothing matches these filters"><Link href={isOpen ? "/" : "/?status=closed"} className={linkStyle}>Clear filters</Link></EmptyState>
+          ) : isOpen ? (
+            <EmptyState title="No known flaws matched in these lockfiles">This does not mean the code is safe.</EmptyState>
           ) : (
-            <EmptyState title="No known flaws matched in these lockfiles.">This does not mean the code is safe.</EmptyState>
+            <EmptyState title="Nothing closed yet">A finding closes when a rescan proves the fix is on the default branch.</EmptyState>
           )
+        ) : rest.length === 0 ? (
+          <EmptyState title="That is the only one">Nothing else is open here.</EmptyState>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-ink-muted">
-              <tr className="border-b border-line">
-                <th className="px-3 py-2">#</th><th className="px-3 py-2">Package</th><th className="px-3 py-2">Repo</th>
-                <th className="px-3 py-2">Why it ranks here</th><th className="px-3 py-2">Fix</th><th className="px-3 py-2">Owner</th>
-                {filters.status === "open" && <th className="px-3 py-2">Action</th>}
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">{isOpen ? "Rank" : "Fixed"}</th>
+                <th scope="col">Package and fix</th>
+                <th scope="col">Exploited</th>
+                <th scope="col" title="EPSS: estimated chance of an exploit attempt in the next 30 days">Chance</th>
+                <th scope="col">Severity</th>
+                <th scope="col">Flaws</th>
+                <th scope="col">Owner</th>
               </tr>
             </thead>
             <tbody>
-              {findings.map((f, i) => (
-                <tr key={f.id} className={`border-b border-line align-top last:border-0 ${f.in_kev ? "bg-[#fffafb]" : ""}`}>
-                  <td className="px-3 py-2 tabular-nums text-ink-muted">{i + 1}</td>
-                  <td className="px-3 py-2">
-                    <Link href={`/findings/${f.id}`} className="font-medium hover:text-primary">{f.package}@{f.version}</Link>{" "}
-                    {f.is_dev && <Badge tone="neutral">dev</Badge>}
+              {rest.map((f, i) => (
+                <tr key={f.id}>
+                  <td><Tag tone={tagTone(f)} className="tag-number text-lg leading-tight">{isOpen ? i + 2 : f.evidence_commit_sha?.slice(0, 7) ?? "Closed"}</Tag></td>
+                  <td>
+                    <Link href={`/findings/${f.id}`} className="text-base leading-snug font-semibold break-words underline-offset-4 hover:underline">{f.package}@{f.version}</Link>
+                    {f.is_dev && <span className="ml-2 text-ink-muted">dev only</span>}
+                    <p>{isOpen ? f.fix_hint : f.close_reason === "advisory_changed" ? "The advisory changed" : "Upgraded or removed"}</p>
+                    {repos.length > 1 && <p className="text-ink-muted">{f.repo}</p>}
                   </td>
-                  <td className="px-3 py-2 text-ink-muted">{f.repo}</td>
-                  <td className="px-3 py-2">
-                    <div className="flex flex-wrap gap-1">
-                      {f.in_kev && <Badge tone="danger">Exploited</Badge>}
-                      {f.max_epss !== null && <Badge tone="info">EPSS {Math.round(f.max_epss * 100) || "<1"}%</Badge>}
-                      <SeverityBadge rank={f.max_severity_rank} />
-                      <span className="text-xs text-ink-muted">{f.flaw_count} flaw{f.flaw_count === 1 ? "" : "s"}</span>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-xs">{f.status === "closed" ? <Badge tone="success">Proven fixed {f.evidence_commit_sha?.slice(0, 7)}</Badge> : f.fix_hint}</td>
-                  <td className="px-3 py-2 text-xs">{f.assignee_name ?? (f.needs_reassignment ? <Badge tone="warning">Reassign</Badge> : <span className="text-ink-muted">—</span>)}</td>
-                  {filters.status === "open" && (
-                    <td className="px-3 py-2">
-                      <FindingActions
-                        findingId={f.id}
-                        assigneeId={f.assignee_id}
-                        people={peopleByTeam.get(f.team_id) ?? []}
-                        canAssign={can(user, "finding.assign", { teamId: f.team_id })}
-                        canFixPushed={can(user, "finding.fix_pushed", { teamId: f.team_id, assigneeId: f.assignee_id })}
-                      />
-                    </td>
-                  )}
+                  <td data-label="Exploited">{f.in_kev ? <strong className="text-red-text">Now</strong> : <span className="text-ink-muted">No report</span>}</td>
+                  <td data-label="Chance"><Chance epss={f.max_epss} /></td>
+                  <td data-label="Severity"><Severity rank={f.max_severity_rank} /></td>
+                  <td data-label="Flaws" className="tabular-nums">{f.flaw_count}</td>
+                  <td data-label="Owner">{isOpen ? actions(f) : f.assignee_name ?? <span className="text-ink-muted">No owner</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-      </Card>
+      </Panel>
     </Shell>
   );
 }

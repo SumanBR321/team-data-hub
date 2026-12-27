@@ -1,11 +1,13 @@
 import { Shell } from "@/components/Shell";
-import { Badge, Card, Forbidden, PageTitle, timeAgo } from "@/components/ui";
+import { Forbidden, PageTitle, Panel, SectionTitle, Status, timeAgo } from "@/components/ui";
 import { InviteForm, OrgTeamForms, UserRowControls } from "@/components/UserForms";
 import { requireUser } from "@/lib/auth";
 import { listOrgs, listTeams } from "@/services/org";
 import { listUsers } from "@/services/users";
 
-// P8 Users: invite, list (emails per D-34), Admin controls, organisations & teams.
+const roleName = (r: string) => r[0].toUpperCase() + r.slice(1);
+
+// P8 People: invite, list (emails per D-34), Admin controls, organisations & teams.
 export default async function UsersPage() {
   const user = await requireUser();
   if (user.role === "member") return <Shell user={user} current="/users"><Forbidden /></Shell>;
@@ -13,39 +15,38 @@ export default async function UsersPage() {
   const isAdmin = user.role === "admin";
   return (
     <Shell user={user} current="/users">
-      <PageTitle title="Users" context={isAdmin ? "Everyone in every organisation" : "Your team"} />
-      <Card className="mb-4">
-        <h2 className="mb-2 font-semibold">Invite</h2>
+      <PageTitle title="People">{isAdmin ? "Everyone in every organisation." : "Everyone in your team."} Access is by invitation only.</PageTitle>
+      <div className="mb-8">
+        <SectionTitle>Invite someone</SectionTitle>
         <InviteForm teams={teams} roles={isAdmin ? ["admin", "manager", "member"] : ["member"]} />
-      </Card>
-      <Card className="mb-4 overflow-x-auto p-0">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs text-ink-muted">
-            <tr className="border-b border-line"><th className="px-3 py-2">Name</th><th className="px-3 py-2">Email</th><th className="px-3 py-2">Role</th><th className="px-3 py-2">Team</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Last sign-in</th>{isAdmin && <th className="px-3 py-2">Change</th>}</tr>
+      </div>
+      <Panel className="overflow-x-auto">
+        <table className="data-table">
+          <thead>
+            <tr><th scope="col">Name</th>{!isAdmin && <th scope="col">Role</th>}{!isAdmin && <th scope="col">Team</th>}<th scope="col">Status</th><th scope="col">Last sign-in</th>{isAdmin && <th scope="col">Role and team</th>}</tr>
           </thead>
           <tbody>
             {people.map((p) => (
-              <tr key={p.id} className="border-b border-line align-top last:border-0">
-                <td className="px-3 py-2 font-medium">{p.name}</td>
-                <td className="px-3 py-2 text-ink-muted">{p.email ?? "hidden"}</td>
-                <td className="px-3 py-2"><Badge tone="primary">{p.role}</Badge></td>
-                <td className="px-3 py-2">{p.team ?? "all"}</td>
-                <td className="px-3 py-2"><Badge tone={p.status === "active" ? "success" : p.status === "disabled" ? "danger" : "warning"}>{p.status}</Badge></td>
-                <td className="px-3 py-2 text-xs text-ink-muted">{timeAgo(p.last_login_at)}</td>
-                {isAdmin && <td className="px-3 py-2">{p.id !== user.id ? <UserRowControls user={p} teams={teams} /> : <span className="text-xs text-ink-muted">you</span>}</td>}
+              <tr key={p.id}>
+                <td><span className="text-base font-semibold">{p.name}</span><p className="break-all text-ink-muted">{p.email ?? "Email hidden"}</p></td>
+                {!isAdmin && <td data-label="Role">{roleName(p.role)}</td>}
+                {!isAdmin && <td data-label="Team">{p.team ?? "All teams"}</td>}
+                <td data-label="Status"><Status tone={p.status === "active" ? "green" : p.status === "disabled" ? "red" : "yellow"}>{p.status === "active" ? "Active" : p.status === "disabled" ? "Deactivated" : "Invited"}</Status></td>
+                <td data-label="Last sign-in">{timeAgo(p.last_login_at)}</td>
+                {isAdmin && <td>{p.id !== user.id ? <UserRowControls user={p} teams={teams} /> : `${roleName(p.role)} (you)`}</td>}
               </tr>
             ))}
           </tbody>
         </table>
-      </Card>
+      </Panel>
       {isAdmin && (
-        <Card>
-          <h2 className="mb-2 font-semibold">Organisations &amp; teams</h2>
-          <ul className="mb-3 text-sm">
-            {orgs.map((o) => <li key={o.id}><strong>{o.name}</strong>: {teams.filter((t) => t.org_id === o.id).map((t) => t.name).join(", ") || "no teams yet"}</li>)}
-          </ul>
+        <section className="mt-10">
+          <SectionTitle>Organisations and teams</SectionTitle>
+          <dl className="mb-5 grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {orgs.map((o) => <div key={o.id}><dt className="font-semibold">{o.name}</dt><dd className="text-ink-muted">{teams.filter((t) => t.org_id === o.id).map((t) => t.name).join(", ") || "No teams yet"}</dd></div>)}
+          </dl>
           <OrgTeamForms orgs={orgs} />
-        </Card>
+        </section>
       )}
     </Shell>
   );

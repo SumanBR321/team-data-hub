@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { RepoRowActions, AddRepoForm } from "@/components/RepoForms";
 import { Shell } from "@/components/Shell";
-import { Badge, Card, EmptyState, PageTitle, timeAgo } from "@/components/ui";
+import { EmptyState, link, PageTitle, Panel, SectionTitle, Status, timeAgo } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { listTeams } from "@/services/org";
 import { can } from "@/services/permissions";
@@ -14,44 +15,50 @@ export default async function ReposPage() {
   const teams = user.role === "admin" ? await listTeams(user) : null;
   return (
     <Shell user={user} current="/repos">
-      <PageTitle title="Repos" context="Public GitHub repos with an npm package-lock.json (v2/v3). The daily scan runs at 02:00 IST." />
+      <PageTitle title="Repos">Every repo is rescanned daily at 02:00 IST. Add public GitHub repos that have an npm package-lock.json, version 2 or 3.</PageTitle>
       {canAdd && (
-        <Card className="mb-4">
-          <h2 className="mb-2 font-semibold">Add repo</h2>
+        <div className="mb-8">
+          <SectionTitle>Add a repo</SectionTitle>
           <AddRepoForm teams={teams} />
-        </Card>
+        </div>
       )}
-      <Card className="overflow-x-auto p-0">
+      <Panel className="overflow-x-auto">
         {repos.length === 0 ? (
-          <EmptyState title="No repos yet">{canAdd ? "Add one above." : "Ask your Manager to add a repo."}</EmptyState>
+          <EmptyState title="No repos yet">{canAdd ? "Add the first one above. Its scan starts straight away." : "Ask your Manager to add a repo."}</EmptyState>
         ) : (
-          <table className="w-full text-sm">
-            <thead className="text-left text-xs text-ink-muted">
-              <tr className="border-b border-line">
-                <th className="px-3 py-2">Repo</th>{user.role === "admin" && <th className="px-3 py-2">Team</th>}
-                <th className="px-3 py-2">Last scan</th><th className="px-3 py-2">Open findings</th><th className="px-3 py-2" />
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Repo</th>{user.role === "admin" && <th scope="col">Team</th>}
+                <th scope="col">Last scan</th><th scope="col">Open findings</th><th scope="col"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
             <tbody>
               {repos.map((r) => (
-                <tr key={r.id} className="border-b border-line align-top last:border-0">
-                  <td className="px-3 py-2">
-                    <a href={`https://github.com/${r.owner}/${r.name}`} target="_blank" rel="noreferrer" className="font-medium hover:text-primary">{r.owner}/{r.name}</a>
-                    {r.last_scan_status === "failed" && <p className="mt-1 text-xs text-danger">Last scan failed: {r.last_scan_error} — findings unchanged</p>}
+                <tr key={r.id}>
+                  <td>
+                    <a href={`https://github.com/${r.owner}/${r.name}`} target="_blank" rel="noreferrer" className="text-base font-semibold break-words underline-offset-4 hover:underline">{r.owner}/{r.name}</a>
+                    {r.last_scan_status === "failed" && <p className="mt-0.5 max-w-[60ch] text-red-text">The last scan failed: {r.last_scan_error}. Findings are unchanged.</p>}
                   </td>
-                  {user.role === "admin" && <td className="px-3 py-2 text-ink-muted">{r.team}</td>}
-                  <td className="px-3 py-2 text-xs">
-                    {r.last_scan_status ? <Badge tone={r.last_scan_status === "succeeded" ? "success" : r.last_scan_status === "failed" ? "danger" : "info"}>{r.last_scan_status}</Badge> : <Badge tone="neutral">not scanned</Badge>}
-                    <span className="ml-2 text-ink-muted">{timeAgo(r.last_scan_at)}{r.last_scan_ms ? ` · ${(Number(r.last_scan_ms) / 1000).toFixed(1)} s` : ""}</span>
+                  {user.role === "admin" && <td data-label="Team">{r.team}</td>}
+                  <td data-label="Last scan">
+                    <div>
+                      <Status tone={r.last_scan_status === "succeeded" ? "green" : r.last_scan_status === "failed" ? "red" : r.last_scan_status ? "yellow" : "none"}>
+                        {r.last_scan_status === "succeeded" ? "Succeeded" : r.last_scan_status === "failed" ? "Failed" : r.last_scan_status ? "Running" : "Not scanned"}
+                      </Status>
+                      {r.last_scan_at && <p className="text-ink-muted">{timeAgo(r.last_scan_at)}{r.last_scan_ms ? `, took ${(Number(r.last_scan_ms) / 1000).toFixed(1)} s` : ""}</p>}
+                    </div>
                   </td>
-                  <td className="px-3 py-2 tabular-nums">{r.open_findings}</td>
-                  <td className="px-3 py-2">{can(user, "repo.scan", { teamId: r.team_id }) && <RepoRowActions repoId={r.id} repoName={`${r.owner}/${r.name}`} />}</td>
+                  <td data-label="Open findings" className="tabular-nums">
+                    {r.open_findings > 0 ? <Link href={`/?repo=${r.id}`} className={`${link} text-base`}>{r.open_findings}</Link> : r.last_scan_status === "succeeded" ? 0 : <span className="text-ink-muted">Unknown</span>}
+                  </td>
+                  <td>{can(user, "repo.scan", { teamId: r.team_id }) && <RepoRowActions repoId={r.id} repoName={`${r.owner}/${r.name}`} />}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
-      </Card>
+      </Panel>
     </Shell>
   );
 }

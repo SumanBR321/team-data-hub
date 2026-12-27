@@ -9,54 +9,51 @@
 | | |
 |---|---|
 | **Who** | Engineers (Member), team leads (Manager), one platform owner (Admin), opening it during the work day, usually to answer "what do I fix next?" |
-| **Primary task** | Manager: see the team's ranked fix queue and give each item an owner. Member: see "mine", upgrade, press **Fix pushed — re-check**. Admin: see health across all orgs and manage people. |
+| **Primary task** | Manager: see the team's ranked fix queue and give each item an owner. Member: see "mine", upgrade, press **Fix pushed**. Admin: see health across all orgs and manage people. |
 | **Success** | In under 10 seconds a user can say what is #1, **why** (KEV / EPSS / severity), who owns it and whether it's proven fixed. |
 | **What's unique** | Every row explains its own rank, and "closed" always shows the commit that proved it. |
 | **Anti-goals** | No marketing hero, no decorative illustrations, no dark-pattern alarm red everywhere, no Progress logo or name (palette only — this is not a Progress product). |
 
-## 2. Visual direction (light, Progress-tinted)
+## 2. Brand and visual direction (repair tags, light theme)
 
-Reference: clean light SaaS (soft grey canvas, white rounded cards, one strong blue action, near-black secondary button). Palette taken from the progress.com palette file supplied by the developer.
+**Idea.** In a repair shop every broken part gets a condition tag, and the tag comes off only when the fix is inspected. This app does that for packages, so the tag is the brand. It replaced the earlier Progress-tinted palette on 27 Dec 2026, when this became a personal project. Tokens live in `src/app/globals.css`; components in `src/components/ui.tsx`.
 
 | Token | Value | Use |
 |---|---|---|
-| `--canvas` | `#F4F7FD` (ghostwhite-100) | Page background |
-| `--surface` | `#FFFFFF` | Cards, tables, top bar |
-| `--surface-tint` | `#EEF5FF` (aliceblue) | Selected row, active filter chip, hover |
-| `--border` | `#E2E6F1` (ghostwhite-200) | Hairlines, card borders |
-| `--ink` | `#1B2C53` (midnightblue) | Headings, primary text |
-| `--ink-muted` | `#636A74` (dimgray-300) | Secondary text, table meta |
-| `--primary` | `#054BFF` (royalblue, brand) | Primary buttons, links, focus ring, chart bars |
-| `--primary-hover` | `#0037CB` (blue-100) | Hover/pressed |
-| `--dark-button` | `#111111` (black-200) | Secondary strong button (e.g. "Sign in with Google") |
-| `--accent` | `#5CE500` (lawngreen, brand) | Tiny accents only: logo dot, "proven fixed" tick |
-| `--danger` | `#EB0249` (crimson-100) | **KEV / actively exploited** badge, destructive actions, errors |
-| `--warning` | `#F3AF23` (goldenrod-100) | HIGH severity, rate-limit notices |
-| `--success` | `#01AB59` (mediumseagreen-300) | Closed / scan succeeded |
-| `--info` | `#11A2D1` (deepskyblue-100) | EPSS badge |
-| `--neutral-badge` | `#E5E5E5` / text `#5B5B5B` | "dev" badge, LOW / UNKNOWN |
+| `--ground` | `#E8EEEE` | Page background |
+| `--surface` / `--sunk` | `#FFFFFF` / `#F3F6F6` | Panels and tables / table head and row hover |
+| `--line` / `--field` | `#CFDADB` / `#7F969C` | Dividers / borders of inputs and buttons (3:1) |
+| `--ink` / `--ink-muted` | `#12303A` / `#51686F` | Text / secondary text |
+| `--enamel` | `#0E4A58` | Top bar, sign-in background, primary buttons |
+| `--link` | `#0F6478` | Links, focus ring |
+| `--red` | `#C9351F` | Tag: exploited now. Also failures and destructive buttons |
+| `--yellow` | `#F4B92F` | Tag: high or critical. Also "needs a new owner" |
+| `--manila` | `#EEDCAE` | Tag: everything else. Also the logo and the active page marker |
+| `--green` | `#2B7F4A` | Tag: proven fixed. Also succeeded and active |
+| `--mark` / `--mark-opened` | `#0082A6` / `#C08410` | Chart bars; checked for colour-blind separation |
 
-Colour encodes meaning only: red = exploited/danger, amber = high, green = proven fixed, blue = action/EPSS. Every badge also carries **text** (never colour alone).
+**Rules that keep it one brand**
+1. The tag shape is only for a finding (or a page outside the app, such as sign-in). Never a decoration, a button or a filter.
+2. One big tag per page, at the top. Everything below it stays quiet: white panels, no shadows.
+3. A tag colour always means the same thing, and the same fact is also written in words. Severity is notches plus a word, not a colour.
+4. The queue's columns follow the ranking order (exploited, chance, severity, flaws), so the list explains itself.
+5. One typeface, **Archivo**, using its width: condensed for tag numbers and counts, wide for headings, normal for the rest.
+6. One moment of motion: the big tag settles when the page opens. Off when reduced motion is set.
+7. Sentence case, plain verbs, no icons without words, visible labels on every form field.
 
 | Element | Rule |
 |---|---|
-| Font | **Inter** via `next/font` (self-hosted, no external call); `tabular-nums` in tables |
-| Type scale | Page title 24/600 · section 18/600 · body 14/400 · table 14/400 · meta 12/400 |
-| Radius | Cards 12px · buttons/inputs 8px · badges full pill |
-| Spacing | 4px grid; cards 20–24px padding; table rows 44px |
-| Shadow | One soft shadow on cards (`0 1px 2px rgba(17,17,17,.06)`), none elsewhere |
-| Icons | Lucide (outline), 16px, always with a label |
-| Width | Content max 1200px, centred; works down to 1024px; below 768px tables become stacked cards (assessors may open on a laptop, not phone-first) |
-| Motion | 150ms ease on hover/focus; skeleton shimmer only while loading; respects reduced-motion |
-| Accessibility | WCAG AA contrast (all token pairs above pass on white/canvas except `--accent`, which is never used for text), visible focus ring, keyboard-reachable actions, `aria-live` for scan results |
-
-**UI toolkit (open — U-01):** (a) Tailwind CSS + a handful of own components (Button, Badge, Card, Table, Dialog, Toast) — recommended: small, every line explainable; (b) Tailwind + shadcn/ui (copies ~15 ready components into the repo — faster, more code to understand).
+| Type scale | Tag number 112 · page title 28 · tag title 30 to 36 · section 18 · body 15 · table 14 |
+| Shape | Panels 6px · buttons and inputs 4px · tags have clipped corners and a punched hole |
+| Controls | 36px high at least |
+| Width | Content max 1240px. Below 768px each table row becomes a block with its column names |
+| Accessibility | WCAG AA text contrast, visible focus, keyboard-reachable actions, `aria-live` results, native `<dialog>` for confirmations |
 
 ## 3. App shell
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ ● Team Data Hub   Fix queue  Repos  Dashboard  Users  Activity   [Priya · Manager ▾] │  ← links shown by role
+│ (tag) Team Data Hub   Fix queue  Repos  Dashboard  People  Activity      Priya  [Sign out] │  ← links shown by role
 └──────────────────────────────────────────────────────────────────────────┘
   Page title + one-line context ("Payments team · 3 repos · last scan 02:00")
   [content cards]
@@ -67,7 +64,7 @@ Colour encodes meaning only: red = exploited/danger, amber = high, green = prove
 | Fix queue (home) | ✓ | ✓ | ✓ (team picker) |
 | Repos | ✓ read-only | ✓ | ✓ |
 | Dashboard | — | Team dashboard | Org summary |
-| Users | — | Own team | All + Orgs & teams |
+| People (`/users`) | — | Own team | All + Orgs & teams |
 | Activity | — | Own team | All |
 
 User menu: name, role badge, team, **Sign out**.
@@ -81,18 +78,15 @@ Centred card on canvas: app name, one sentence ("One ranked fix list for your te
 Card: "You're not invited yet" · "This Google account doesn't have access… Ask your Admin to invite your email address" · **Back to sign in**. No data, no DB row. The email is **not** shown or put in the URL: an uninvited person has no session, and personal data never goes in URLs (changed in step 3.9).
 
 ### P3 Fix queue (`/`) — Member, Manager, Admin
-1. **Summary strip** (4 small cards, each clickable = filter): Open · Actively exploited · Needs reassignment (Manager/Admin) · Assigned to me (Member).
-2. **Banner** (Manager): "3 findings need reassignment" → filter.
-3. **Filter bar:** chips `Mine` · `Needs reassignment` · `Hide dev` · repo select · severity select · status (Open / Closed).
-4. **Table** (ranked):
-
-| # | Package@version | Repo | Why it ranks here | Fix | Owner | Action |
-|---|---|---|---|---|---|---|
-| 1 | jquery@2.2.4 | nodejs-goof | `EXPLOITED` `EPSS 99%` `MODERATE` · 4 flaws | Upgrade to ≥ 3.5.0 | Asha | see below |
+1. **Counts** beside the title: open, exploited now, needing a new owner (Manager/Admin) or assigned to me (Member), closed this month. Each links to its filtered list, except exploited now.
+2. **Banner** (Manager/Admin) when findings need a new owner.
+3. **Big tag:** the first finding, its fix, why it is first, and its owner controls.
+4. **Filters:** Open/Closed switch, then drop-downs for whose, severity, repo and dev packages. Every filtered view has its own address.
+5. **Table** from rank 2 on: rank tag, package and fix, exploited, chance (EPSS), severity, flaws, owner and actions. The Closed list shows a green tag with the proving commit.
 
 Row actions by role:
 - Manager/Admin: **Assign ▾** (people in that repo's team) / **Reassign**.
-- Assignee (Member), Manager, Admin: **Fix pushed — re-check** → button shows "Checking… " → toast: *Closed — proven by commit a1b2c3d* / *Still vulnerable — needs ≥ X* / *Not merged to main yet* / *Scan failed: reason*.
+- Assignee (Member), Manager, Admin: **Fix pushed** → button shows "Rescanning…" → toast: *Closed — proven by commit a1b2c3d* / *Still vulnerable — needs ≥ X* / *Not merged to main yet* / *Scan failed: reason*.
 - Click row → **P4**.
 
 ### P4 Finding detail (`/findings/[id]`) — side panel on desktop, page on mobile
@@ -100,7 +94,7 @@ Header: package@version, repo, status pill, rank reason. Sections: **Flaws** (ID
 
 ### P5 Repos (`/repos`) — Manager, Admin (Member read-only)
 Card **Add repo**: input `https://github.com/owner/repo` + **Add** (Manager/Admin). Inline errors: not a GitHub URL / repo not found or private / lockfile missing or v1 / unsupported (yarn, pnpm).
-Table: repo · team (Admin) · last scan (time, ✓/✗, duration) · open findings · **Refresh** (rate-limited, shows "wait 45 s" when limited) · **Remove** (confirm dialog: "Deletes this repo's findings for your team").
+Table: repo · team (Admin) · last scan (time, ✓/✗, duration) · open findings · **Rescan** (rate-limited, shows "wait 45 s" when limited) · **Remove** (confirm dialog: "Deletes this repo's findings for your team").
 
 ### P6 Team dashboard (`/dashboard`) — Manager
 - Bar chart A: **open findings by severity**, exploited segment highlighted red; hover = exact count; click bar → fix queue filtered.
@@ -111,8 +105,8 @@ Table: repo · team (Admin) · last scan (time, ✓/✗, duration) · open findi
 - Bar chart: **open findings by team** (grouped by org), exploited segment red; click → that team's queue (R-13 aggregate query).
 - Table: scan health per org (succeeded / failed last 24 h, p95 scan time — B-02).
 
-### P8 Users (`/users`) — Admin (all), Manager (own team)
-- **Invite** card: email, display name, role (Manager: Member only), team (Admin: any). Button **Send invite** (creates row; no email is sent — invitee just signs in with Google).
+### P8 People (`/users`) — Admin (all), Manager (own team)
+- **Invite** card: email, display name, role (Manager: Member only), team (Admin: any). Button **Invite** (creates row; no email is sent — invitee just signs in with Google).
 - Table: name · email (Admin all; Manager own team; D-34) · role · team · status (invited/active) · last login · actions (Admin: **Change role**, **Move team** → confirm "N open findings will need reassignment").
 - Admin-only section **Organisations & teams**: list + **New organisation**, **New team**.
 
@@ -126,7 +120,7 @@ Reverse-chronological list: time · actor (or "System") · action sentence ("Ash
 | Loading | Skeleton rows/cards (no spinners on whole page) |
 | Empty — no repos | "No repos yet" + **Add repo** (Manager) / "Ask your Manager to add a repo" (Member) |
 | Empty — no findings | "No known flaws matched in these lockfiles." + small print **"This does not mean the code is safe."** (W4 honesty) |
-| Scan running | Button disabled, "Checking…", result toast with `aria-live` |
+| Scan running | Button disabled, "Rescanning…", result toast with `aria-live` |
 | Scan failed | Red inline banner on the repo with the reason; findings unchanged (D-24) |
 | Rate limited (429) | Amber notice "This repo was scanned less than a minute ago — try in N s" |
 | Forbidden (403) | Buttons the role can't use are **not rendered**; a direct URL shows "You don't have access to this page" |

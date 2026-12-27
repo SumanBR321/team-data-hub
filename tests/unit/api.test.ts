@@ -68,8 +68,9 @@ describe("idParam — route ids", () => {
 
 describe("timeAgo — relative times on screens", () => {
   it("reads naturally", () => {
-    expect(timeAgo(null)).toBe("never");
-    expect(timeAgo(new Date(Date.now() - 5_000))).toBe("5s ago");
-    expect(timeAgo(new Date(Date.now() - 3 * 3_600_000))).toBe("3 h ago");
+    expect(timeAgo(null)).toBe("Never");
+    expect(timeAgo(new Date(Date.now() - 5_000))).toBe("Just now");
+    expect(timeAgo(new Date(Date.now() - 3 * 3_600_000))).toBe("3 hours ago");
+    expect(timeAgo(new Date(Date.now() - 24 * 3_600_000))).toBe("1 day ago");
   });
 });

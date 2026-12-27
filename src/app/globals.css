@@ -1,43 +1,190 @@
 @import "tailwindcss";
 
-/* Theme tokens from docs/ui-spec.md §2 (Progress-tinted palette). Light theme only. */
+/* Brand tokens (docs/ui-spec.md §2): a workshop's repair tags on machine-enamel teal. Light theme only.
+   Tag colours carry meaning and nothing else uses them: red = exploited now, yellow = high or critical,
+   manila = everything else, green = proven fixed. */
 :root {
-  --canvas: #f4f7fd;
+  --ground: #e8eeee;
   --surface: #ffffff;
-  --surface-tint: #eef5ff;
-  --border: #e2e6f1;
-  --ink: #1b2c53;
-  --ink-muted: #636a74;
-  --primary: #054bff;
-  --primary-hover: #0037cb;
-  --dark-button: #111111;
-  --accent: #5ce500;
-  --danger: #eb0249;
-  --warning: #f3af23;
-  --success: #01ab59;
-  --info: #11a2d1;
+  --sunk: #f3f6f6;
+  --line: #cfdadb;
+  --field: #7f969c;
+  --ink: #12303a;
+  --ink-muted: #51686f;
+  --enamel: #0e4a58;
+  --enamel-deep: #0a3843;
+  --enamel-soft: #b9d3d8;
+  --link: #0f6478;
+  --red: #c9351f;
+  --red-text: #b92e1a;
+  --yellow: #f4b92f;
+  --yellow-text: #7a5200;
+  --manila: #eedcae;
+  --green: #2b7f4a;
+  --green-text: #226a3c;
+  /* Chart marks, checked for colour-blind separation on white */
+  --mark: #0082a6;
+  --mark-opened: #c08410;
 }
 
 @theme inline {
-  --color-canvas: var(--canvas);
+  --color-ground: var(--ground);
   --color-surface: var(--surface);
-  --color-surface-tint: var(--surface-tint);
-  --color-line: var(--border);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-field: var(--field);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
-  --color-primary: var(--primary);
-  --color-primary-hover: var(--primary-hover);
-  --color-dark-button: var(--dark-button);
-  --color-accent: var(--accent);
-  --color-danger: var(--danger);
-  --color-warning: var(--warning);
-  --color-success: var(--success);
-  --color-info: var(--info);
-  --font-sans: var(--font-inter);
+  --color-enamel: var(--enamel);
+  --color-enamel-deep: var(--enamel-deep);
+  --color-enamel-soft: var(--enamel-soft);
+  --color-link: var(--link);
+  --color-tag-red: var(--red);
+  --color-red-text: var(--red-text);
+  --color-tag-yellow: var(--yellow);
+  --color-yellow-text: var(--yellow-text);
+  --color-tag-manila: var(--manila);
+  --color-tag-green: var(--green);
+  --color-green-text: var(--green-text);
+  --color-mark: var(--mark);
+  --color-mark-opened: var(--mark-opened);
+  --font-sans: var(--font-archivo);
 }
 
-body {
-  background: var(--canvas);
-  color: var(--ink);
-  font-family: var(--font-inter), system-ui, sans-serif;
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-archivo), system-ui, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  h1, h2 {
+    font-stretch: 112%;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+  button:not(:disabled), select:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /* The repair tag: clipped corners at the tied end and a punched hole. Sizes follow its font-size. */
+  .tag {
+    --corner: 0.5em;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18em 0.6em 0.18em 1.35em;
+    white-space: nowrap;
+    clip-path: polygon(var(--corner) 0, 100% 0, 100% 100%, var(--corner) 100%, 0 calc(100% - var(--corner)), 0 var(--corner));
+    mask: radial-gradient(circle at 0.72em 50%, transparent 0.2em, #000 0.25em);
+  }
+  .tag-number {
+    font-stretch: 70%;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The same tag, large: the first finding in the queue, and the head of a finding's page. */
+  .big-tag {
+    --corner: 1.75rem;
+    --hole: 0.7rem;
+    padding: 1.5rem 1.75rem 1.5rem 4rem;
+    clip-path: polygon(var(--corner) 0, 100% 0, 100% 100%, var(--corner) 100%, 0 calc(100% - var(--corner)), 0 var(--corner));
+    mask: radial-gradient(circle at 1.9rem 50%, transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+  }
+  @media (max-width: 640px) {
+    .big-tag {
+      --corner: 1.1rem;
+      --hole: 0.45rem;
+      padding: 1.1rem 1.1rem 1.1rem 2.5rem;
+      mask-image: radial-gradient(circle at 1.25rem 50%, transparent var(--hole), #000 calc(var(--hole) + 0.5px));
+    }
+  }
+
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .data-table th {
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    font-weight: 550;
+    color: var(--ink-muted);
+    background: var(--sunk);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.7rem 0.75rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line);
+  }
+  .data-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .data-table tbody tr:hover {
+    background: var(--sunk);
+  }
+  .data-table :is(th, td):first-child {
+    padding-left: 1.25rem;
+  }
+  .data-table :is(th, td):last-child {
+    padding-right: 1.25rem;
+  }
+
+  /* Phones: each row becomes a block, and every value names its own column. */
+  @media (max-width: 767px) {
+    .data-table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .data-table, .data-table tbody, .data-table tr, .data-table td {
+      display: block;
+    }
+    .data-table tr {
+      padding: 0.875rem 1.25rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .data-table tbody tr:last-child {
+      border-bottom: 0;
+    }
+    .data-table :is(td, td:first-child, td:last-child) {
+      padding: 0.2rem 0;
+      border: 0;
+    }
+    .data-table td[data-label] {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      gap: 0.5rem;
+    }
+    .data-table td[data-label]::before {
+      content: attr(data-label);
+      color: var(--ink-muted);
+    }
+  }
+}
+
+/* One moment of motion: the first tag settles on its string when the queue opens. */
+@keyframes settle {
+  from { transform: rotate(-1.4deg); }
+  45% { transform: rotate(0.6deg); }
+  to { transform: rotate(0); }
+}
+.settle {
+  transform-origin: 1.9rem 50%;
+  animation: settle 700ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settle { animation: none; }
 }
