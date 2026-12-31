@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FindingActions } from "@/components/FindingActions";
 import { Shell } from "@/components/Shell";
@@ -9,6 +10,8 @@ import { teamStats } from "@/services/org";
 import { can } from "@/services/permissions";
 import { listRepos } from "@/services/repos";
 import { listUsers } from "@/services/users";
+
+export const metadata: Metadata = { title: "Fix queue" };
 
 // P3 Fix queue (docs/ui-spec.md): the first finding as a large tag, then the rest as a ranked table whose
 // columns follow the ranking order (exploited, chance of exploit, severity, flaws).
@@ -56,6 +59,7 @@ export default async function FixQueue({ searchParams }: { searchParams: Promise
       canAssign={can(user, "finding.assign", { teamId: f.team_id })}
       canFixPushed={can(user, "finding.fix_pushed", { teamId: f.team_id, assigneeId: f.assignee_id })}
       onTag={onTag}
+      inRow={!onTag}
     />
   );
   const count = (n: number, label: string, href?: string) => {
@@ -83,13 +87,13 @@ export default async function FixQueue({ searchParams }: { searchParams: Promise
       )}
 
       {first && (
-        <BigTag tone={tagTone(first)} className="settle mb-6">
+        <BigTag tone={tagTone(first)} className="mb-6">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
             <span className="tag-number hidden text-[7rem] leading-[0.8] sm:block" aria-hidden="true">1</span>
             <div className="min-w-0 flex-[1_1_22rem]">
-              <p className="font-medium">Fix this first</p>
               <h2 className="text-3xl leading-tight font-bold break-words">
-                <Link href={`/findings/${first.id}`} className="underline-offset-4 hover:underline">{first.package}@{first.version}</Link>
+                <span className="tag-number mr-2.5 text-[1.3em] leading-none sm:hidden" aria-hidden="true">1</span>
+                <Link href={`/findings/${first.id}`} className="underline-offset-4 hover:underline"><span className="sr-only">Fix first: </span>{first.package}@{first.version}</Link>
               </h2>
               <p className="mt-1 text-lg font-semibold">{first.fix_hint}</p>
               <p className="mt-2 max-w-[60ch]">
@@ -138,7 +142,22 @@ export default async function FixQueue({ searchParams }: { searchParams: Promise
         {findings.length > 0 && <span className="ml-auto text-sm text-ink-muted">Showing {findings.length}</span>}
       </div>
 
-      <Panel className="overflow-x-auto">
+      <details className="mb-4 text-sm">
+        <summary className="rounded font-medium text-link underline-offset-4 hover:underline">How the ranking works</summary>
+        <div className="mt-2 grid gap-x-10 gap-y-3 md:grid-cols-2">
+          <p className="max-w-[65ch]">
+            Packages that attackers are using now come first (from CISA&apos;s list). Next is the chance of an exploit attempt in the next 30 days (the EPSS score), then severity, then the number of flaws.
+          </p>
+          <ul className="grid content-start gap-1.5">
+            <li><Tag tone="red" className="tag-number mr-2">1</Tag> Exploited now</li>
+            <li><Tag tone="yellow" className="tag-number mr-2">2</Tag> High or critical severity</li>
+            <li><Tag tone="manila" className="tag-number mr-2">3</Tag> Moderate or low severity</li>
+            <li><Tag tone="green" className="tag-number mr-2">a1b2c3d</Tag> Fixed, with the commit that proved it</li>
+          </ul>
+        </div>
+      </details>
+
+      <Panel>
         {findings.length === 0 ? (
           repos.length === 0 ? (
             <EmptyState title="No repos yet">{can(user, "repo.add", { teamId: user.teamId }) ? <><Link href="/repos" className={linkStyle}>Add a repo</Link> to start its first scan.</> : "Ask your Manager to add a repo."}</EmptyState>
@@ -152,7 +171,7 @@ export default async function FixQueue({ searchParams }: { searchParams: Promise
         ) : rest.length === 0 ? (
           <EmptyState title="That is the only one">Nothing else is open here.</EmptyState>
         ) : (
-          <table className="data-table">
+          <table className="data-table queue-table">
             <thead>
               <tr>
                 <th scope="col">{isOpen ? "Rank" : "Fixed"}</th>

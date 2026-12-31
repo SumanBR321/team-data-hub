@@ -59,9 +59,20 @@
     font-size: 0.9375rem;
     line-height: 1.5;
   }
+  p {
+    text-wrap: pretty;
+  }
   h1, h2 {
     font-stretch: 112%;
     text-wrap: balance;
+  }
+  html {
+    accent-color: var(--enamel);
+    caret-color: var(--link);
+  }
+  ::selection {
+    background: var(--manila);
+    color: var(--ink);
   }
   :focus-visible {
     outline: 2px solid var(--link);
@@ -130,6 +141,16 @@
   .data-table tbody tr:last-child td {
     border-bottom: 0;
   }
+  /* Room enough: the column names stay in view down a long list. */
+  @media (min-width: 1024px) {
+    .data-table th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    .data-table th:first-child { border-top-left-radius: 0.375rem; }
+    .data-table th:last-child { border-top-right-radius: 0.375rem; }
+  }
   .data-table tbody tr:hover {
     background: var(--sunk);
   }
@@ -140,8 +161,8 @@
     padding-right: 1.25rem;
   }
 
-  /* Phones: each row becomes a block, and every value names its own column. */
-  @media (max-width: 767px) {
+  /* Phones and tablets: each row becomes a block, and every value names its own column. */
+  @media (max-width: 1023px) {
     .data-table thead {
       position: absolute;
       width: 1px;
@@ -173,9 +194,39 @@
       color: var(--ink-muted);
     }
   }
+  /* Tablets have room for the package on the left and its reasons on the right. */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .queue-table tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      column-gap: 1.5rem;
+    }
+    .queue-table td:first-child { grid-area: 1 / 1; }
+    .queue-table td:nth-child(2) { grid-area: 2 / 1 / span 4; }
+    .queue-table td[data-label] { grid-column: 2; }
+  }
+
+  details > summary {
+    cursor: pointer;
+    width: fit-content;
+  }
 }
 
-/* One moment of motion: the first tag settles on its string when the queue opens. */
+/* Fingers need more room than a mouse. Outside the layers so it wins over the size utilities. */
+@media (pointer: coarse) {
+  button, select, input {
+    min-height: 2.75rem;
+  }
+}
+
+.skeleton {
+  animation: wait 1.6s ease-in-out infinite alternate;
+}
+@keyframes wait {
+  to { opacity: 0.55; }
+}
+
+/* The tag settles on its string at two moments only: at the door, and when a fix is proven. */
 @keyframes settle {
   from { transform: rotate(-1.4deg); }
   45% { transform: rotate(0.6deg); }
@@ -186,5 +237,5 @@
   animation: settle 700ms ease-out both;
 }
 @media (prefers-reduced-motion: reduce) {
-  .settle { animation: none; }
+  .settle, .skeleton { animation: none; }
 }

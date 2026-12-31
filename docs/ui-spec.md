@@ -38,15 +38,16 @@
 3. A tag colour always means the same thing, and the same fact is also written in words. Severity is notches plus a word, not a colour.
 4. The queue's columns follow the ranking order (exploited, chance, severity, flaws), so the list explains itself.
 5. One typeface, **Archivo**, using its width: condensed for tag numbers and counts, wide for headings, normal for the rest.
-6. One moment of motion: the big tag settles when the page opens. Off when reduced motion is set.
+6. Motion marks a moment: the big tag settles at the door (sign-in) and when a fix is proven (green tag). Working pages do not animate. Off when reduced motion is set.
 7. Sentence case, plain verbs, no icons without words, visible labels on every form field.
+8. Repeated row actions use the quiet button; the big tag and forms use the solid ones.
 
 | Element | Rule |
 |---|---|
 | Type scale | Tag number 112 · page title 28 · tag title 30 to 36 · section 18 · body 15 · table 14 |
 | Shape | Panels 6px · buttons and inputs 4px · tags have clipped corners and a punched hole |
-| Controls | 36px high at least |
-| Width | Content max 1240px. Below 768px each table row becomes a block with its column names |
+| Controls | 36px high at least, 44px on touch screens |
+| Width | Content max 1240px. Below 1024px each table row becomes a block with its column names; above it the column names stay in view |
 | Accessibility | WCAG AA text contrast, visible focus, keyboard-reachable actions, `aria-live` results, native `<dialog>` for confirmations |
 
 ## 3. App shell
@@ -117,7 +118,7 @@ Reverse-chronological list: time · actor (or "System") · action sentence ("Ash
 
 | State | Behaviour |
 |---|---|
-| Loading | Skeleton rows/cards (no spinners on whole page) |
+| Loading | Page outline (`(app)/loading.tsx`); a changed filter fades until its list arrives |
 | Empty — no repos | "No repos yet" + **Add repo** (Manager) / "Ask your Manager to add a repo" (Member) |
 | Empty — no findings | "No known flaws matched in these lockfiles." + small print **"This does not mean the code is safe."** (W4 honesty) |
 | Scan running | Button disabled, "Rescanning…", result toast with `aria-live` |
@@ -125,7 +126,7 @@ Reverse-chronological list: time · actor (or "System") · action sentence ("Ash
 | Rate limited (429) | Amber notice "This repo was scanned less than a minute ago — try in N s" |
 | Forbidden (403) | Buttons the role can't use are **not rendered**; a direct URL shows "You don't have access to this page" |
 | Not found (404 / other team's id) | "Finding not found" (never reveals it exists in another team — RLS) |
-| Server error | "Something went wrong (ref: request_id)" — the id matches the cloud log line |
+| Server error | "This page didn't load", **Try again**, and a reference that matches the server log (`(app)/error.tsx`) |
 
 ## 6. UI ↔ API cross-check
 

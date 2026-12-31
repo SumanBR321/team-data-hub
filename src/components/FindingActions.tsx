@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { callApi } from "./client";
 import { button } from "./ui";
 
@@ -24,17 +24,26 @@ export function FindingActions(props: {
   canAssign: boolean;
   canFixPushed: boolean;
   onTag?: boolean;
+  inRow?: boolean;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState<"assign" | "check" | null>(null);
+  const [, startTransition] = useTransition();
+  const [ownerId, showOwner] = useOptimistic(props.assigneeId); // the new choice shows while the server saves it
   const [message, setMessage] = useState<{ tone: "ok" | "warn" | "error"; text: string } | null>(null);
 
-  async function assign(userId: number) {
+  function assign(userId: number) {
     setBusy("assign");
-    const r = await callApi(`/api/findings/${props.findingId}/assign`, "POST", { userId });
-    setBusy(null);
-    if (!r.ok) setMessage({ tone: "error", text: r.error });
-    else router.refresh();
+    setMessage(null);
+    startTransition(async () => {
+      showOwner(userId);
+      const r = await callApi(`/api/findings/${props.findingId}/assign`, "POST", { userId });
+      startTransition(() => {
+        setBusy(null);
+        if (r.ok) router.refresh();
+        else setMessage({ tone: "error", text: r.error });
+      });
+    });
   }
 
   async function fixPushed() {
@@ -44,8 +53,11 @@ export function FindingActions(props: {
     setBusy(null);
     if (!r.ok) return setMessage({ tone: r.status === 429 ? "warn" : "error", text: r.error });
     const o = r.data;
-    if (o.outcome === "closed") setMessage({ tone: "ok", text: `Closed. Proven by commit ${o.evidenceCommitSha.slice(0, 7)}` });
-    else if (o.outcome === "still_vulnerable") setMessage({ tone: "warn", text: `Upgrade pushed, but ${o.newVersion} is still vulnerable. ${o.fixHint}` });
+    // A closed finding leaves the open list, so show the proof on its own page.
+    if (o.outcome === "closed") {
+      router.push(`/findings/${props.findingId}`);
+      setMessage({ tone: "ok", text: `Closed. Proven by commit ${o.evidenceCommitSha.slice(0, 7)}` });
+    } else if (o.outcome === "still_vulnerable") setMessage({ tone: "warn", text: `Upgrade pushed, but ${o.newVersion} is still vulnerable. ${o.fixHint}` });
     else if (o.outcome === "not_merged") setMessage({ tone: "warn", text: o.message });
     else setMessage({ tone: "error", text: `Scan failed: ${o.error}` });
     router.refresh();
@@ -58,8 +70,8 @@ export function FindingActions(props: {
         {props.canAssign ? (
           <select
             aria-label={`Owner of ${props.name}`}
-            className={`min-h-9 w-40 rounded border px-2 text-sm ${props.needsReassignment ? "border-yellow-text bg-tag-yellow/30 font-semibold text-ink" : "border-field bg-surface text-ink"}`}
-            value={props.assigneeId ?? ""}
+            className={`min-h-9 w-40 rounded border px-2 text-sm hover:border-ink disabled:opacity-60 ${props.needsReassignment ? "border-yellow-text bg-tag-yellow/30 font-semibold text-ink" : "border-field bg-surface text-ink"}`}
+            value={ownerId ?? ""}
             disabled={busy !== null}
             onChange={(e) => e.target.value && assign(Number(e.target.value))}
           >
@@ -73,7 +85,7 @@ export function FindingActions(props: {
           <span className={props.ownerName ? "" : "opacity-75"}>{owner}</span>
         )}
         {props.canFixPushed && (
-          <button type="button" onClick={fixPushed} disabled={busy !== null} title="Rescans the default branch and closes this finding if the fix is there" className={button.secondary}>
+          <button type="button" onClick={fixPushed} disabled={busy !== null} title="Rescans the default branch and closes this finding if the fix is there" className={props.inRow ? `${button.quiet} max-lg:-ml-2` : button.secondary}>
             {busy === "check" ? "Rescanning…" : "Fix pushed"}
           </button>
         )}

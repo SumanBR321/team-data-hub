@@ -86,7 +86,7 @@ export function UserRowControls({ user, teams }: { user: { id: number; name: str
             {teams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
           </select>
         )}
-        <button type="button" className={`min-h-9 px-2 text-sm font-medium underline-offset-4 hover:underline ${off ? "text-link" : "text-red-text"}`}
+        <button type="button" className={off ? button.quiet : button.quietDanger}
           onClick={() => change({ status: off ? "active" : "disabled" }, off
             ? { title: `Reactivate ${user.name}?`, body: "They can sign in again with the same role and team.", action: "Reactivate" }
             : { title: `Deactivate ${user.name}?`, body: `They can no longer sign in. ${note}`, action: "Deactivate", danger: true })}>

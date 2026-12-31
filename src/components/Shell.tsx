@@ -10,8 +10,9 @@ export async function Shell({ user, current, children }: { user: SessionUser; cu
     : null;
   return (
     <>
+      <a href="#main" className="sr-only z-20 rounded bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:absolute focus:m-2">Skip to content</a>
       <AppBar user={user} teamName={teamName} current={current} />
-      <main className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-7 sm:px-6">{children}</main>
+      <main id="main" className="mx-auto w-full max-w-[1240px] flex-1 px-4 py-7 sm:px-6">{children}</main>
     </>
   );
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { FindingActions } from "@/components/FindingActions";
 import { timelineText } from "@/components/activityText";
@@ -8,6 +9,8 @@ import { HttpError } from "@/services/errors";
 import { getFinding } from "@/services/findings";
 import { can } from "@/services/permissions";
 import { listUsers } from "@/services/users";
+
+export const metadata: Metadata = { title: "Finding" };
 
 // P4 Finding detail: flaws, fix hint, owner, timeline, proof of fix.
 export default async function FindingPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,7 +36,7 @@ export default async function FindingPage({ params }: { params: Promise<{ id: st
   return (
     <Shell user={user} current="/">
       <Link href="/" className={`${link} text-sm`}>Back to the fix queue</Link>
-      <BigTag tone={tagTone(finding)} className="mt-3 mb-8">
+      <BigTag tone={tagTone(finding)} className={`mt-3 mb-8 ${closed ? "settle" : ""}`}>
         <h1 className="text-3xl leading-tight font-bold break-words sm:text-4xl">{finding.package}@{finding.version}</h1>
         <p className="mt-1.5 text-lg font-semibold">
           {closed ? (finding.close_reason === "advisory_changed" ? "Closed because the advisory changed" : "Fixed: upgraded or removed") : finding.fix_hint}

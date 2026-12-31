@@ -22,7 +22,7 @@ export function AddRepoForm({ teams }: { teams: { id: number; name: string }[] |
     setBusy(false);
     if (!r.ok) return setMsg({ ok: false, text: r.error });
     setUrl("");
-    setMsg({ ok: true, text: "Repo added. Its first scan takes about half a minute; reload this page to see the result." });
+    setMsg({ ok: true, text: "Repo added. Its first scan takes about half a minute, and the result appears in the list below." });
     router.refresh();
   }
 
@@ -75,7 +75,7 @@ export function RepoRowActions({ repoId, repoName }: { repoId: number; repoName:
     <div>
       <div className="flex gap-2">
         <button type="button" className={button.secondary} onClick={refresh} disabled={busy !== null}>{busy === "scan" ? "Rescanning…" : "Rescan"}</button>
-        <button type="button" className="min-h-9 px-2 text-sm font-medium text-red-text underline-offset-4 hover:underline disabled:opacity-60" onClick={remove} disabled={busy !== null}>{busy === "remove" ? "Removing…" : "Remove"}</button>
+        <button type="button" className={button.quietDanger} onClick={remove} disabled={busy !== null}>{busy === "remove" ? "Removing…" : "Remove"}</button>
       </div>
       <p aria-live="polite" className={msg ? `mt-1 max-w-72 text-sm font-medium ${msg.tone === "ok" ? "text-green-text" : msg.tone === "warn" ? "text-yellow-text" : "text-red-text"}` : "sr-only"}>{msg?.text}</p>
       {dialog}

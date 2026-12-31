@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ACTIVITY_FILTERS, activityText } from "@/components/activityText";
 import { NavSelect } from "@/components/NavSelect";
@@ -5,6 +6,8 @@ import { Shell } from "@/components/Shell";
 import { dateTime, EmptyState, Forbidden, link as linkStyle, PageTitle, Panel } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { ActivityQuery, listActivity } from "@/services/org";
+
+export const metadata: Metadata = { title: "Activity" };
 
 // P9 Activity: who did what, newest first (Manager: own team, Admin: all). 50 per page.
 export default async function ActivityPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {

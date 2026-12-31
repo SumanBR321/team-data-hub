@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { HBars, WeekBars } from "@/components/Bars";
 import { Shell } from "@/components/Shell";
 import { Forbidden, PageTitle, Panel, SectionTitle, SEVERITY } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { orgStats, teamStats } from "@/services/org";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 // P6 Team dashboard (Manager) and P7 Org summary (Admin).
 export default async function DashboardPage() {

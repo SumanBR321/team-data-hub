@@ -116,9 +116,12 @@ const buttonBase = "inline-flex min-h-9 items-center justify-center rounded px-3
 export const button = {
   primary: `${buttonBase} bg-enamel text-white hover:bg-enamel-deep`,
   secondary: `${buttonBase} border border-field bg-surface text-ink hover:bg-ground`,
+  // For actions repeated on every row, so a long list stays calm.
+  quiet: "min-h-9 rounded px-2 text-sm font-semibold whitespace-nowrap text-link underline-offset-4 hover:underline disabled:cursor-wait disabled:opacity-60",
+  quietDanger: "min-h-9 rounded px-2 text-sm font-semibold whitespace-nowrap text-red-text underline-offset-4 hover:underline disabled:cursor-wait disabled:opacity-60",
   danger: `${buttonBase} bg-tag-red text-white hover:bg-red-text`,
 };
-export const input = "min-h-9 w-full rounded border border-field bg-surface px-2.5 text-sm text-ink placeholder:text-ink-muted";
+export const input = "min-h-9 w-full rounded border border-field bg-surface px-2.5 text-sm text-ink placeholder:text-ink-muted hover:border-ink";
 
 export function Field({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (

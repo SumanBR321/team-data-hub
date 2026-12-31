@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Shell } from "@/components/Shell";
 import { Forbidden, PageTitle, Panel, SectionTitle, Status, timeAgo } from "@/components/ui";
 import { InviteForm, OrgTeamForms, UserRowControls } from "@/components/UserForms";
@@ -6,6 +7,8 @@ import { listOrgs, listTeams } from "@/services/org";
 import { listUsers } from "@/services/users";
 
 const roleName = (r: string) => r[0].toUpperCase() + r.slice(1);
+
+export const metadata: Metadata = { title: "People" };
 
 // P8 People: invite, list (emails per D-34), Admin controls, organisations & teams.
 export default async function UsersPage() {
@@ -20,7 +23,7 @@ export default async function UsersPage() {
         <SectionTitle>Invite someone</SectionTitle>
         <InviteForm teams={teams} roles={isAdmin ? ["admin", "manager", "member"] : ["member"]} />
       </div>
-      <Panel className="overflow-x-auto">
+      <Panel>
         <table className="data-table">
           <thead>
             <tr><th scope="col">Name</th>{!isAdmin && <th scope="col">Role</th>}{!isAdmin && <th scope="col">Team</th>}<th scope="col">Status</th><th scope="col">Last sign-in</th>{isAdmin && <th scope="col">Role and team</th>}</tr>

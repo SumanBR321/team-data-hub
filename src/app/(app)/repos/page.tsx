@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { KeepFresh } from "@/components/KeepFresh";
 import { RepoRowActions, AddRepoForm } from "@/components/RepoForms";
 import { Shell } from "@/components/Shell";
 import { EmptyState, link, PageTitle, Panel, SectionTitle, Status, timeAgo } from "@/components/ui";
@@ -6,6 +8,8 @@ import { requireUser } from "@/lib/auth";
 import { listTeams } from "@/services/org";
 import { can } from "@/services/permissions";
 import { listRepos } from "@/services/repos";
+
+export const metadata: Metadata = { title: "Repos" };
 
 // P5 Repos: add (Manager/Admin), list with last scan, refresh and remove. Members see it read-only.
 export default async function ReposPage() {
@@ -22,7 +26,8 @@ export default async function ReposPage() {
           <AddRepoForm teams={teams} />
         </div>
       )}
-      <Panel className="overflow-x-auto">
+      <KeepFresh active={repos.some((r) => r.last_scan_status === "running" || !r.last_scan_status)} />
+      <Panel>
         {repos.length === 0 ? (
           <EmptyState title="No repos yet">{canAdd ? "Add the first one above. Its scan starts straight away." : "Ask your Manager to add a repo."}</EmptyState>
         ) : (
